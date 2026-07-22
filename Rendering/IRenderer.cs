@@ -51,6 +51,13 @@ public interface IRenderer
     /// <summary>Draws a soft radial glow — used for projectiles, explosions and pickups.</summary>
     void DrawGlow(Vector2 center, float radius, Color color);
 
+    /// <summary>
+    /// Draws a nine-slice UI panel (the framed "panel" sprite) stretched to
+    /// <paramref name="size"/> without distorting its rounded corners. Falls back to
+    /// a filled rectangle if the panel sprite is missing.
+    /// </summary>
+    void DrawPanel(Vector2 topLeft, Vector2 size, Color tint);
+
     /// <summary>Draws a full-screen vignette (radial darkening) tinted with <paramref name="color"/>.</summary>
     void DrawVignette(Color color);
 

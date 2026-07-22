@@ -177,6 +177,42 @@ public sealed class SpriteBatchRenderer : IRenderer
                           new XnaVector2(GlowTexSize / 2f), scale, SpriteEffects.None, 0f);
     }
 
+    public void DrawPanel(Vector2 topLeft, Vector2 size, Color tint)
+    {
+        if (!_sprites.TryGetValue("panel", out Texture2D? tex))
+        {
+            FillRectangle(topLeft, size, tint);
+            return;
+        }
+
+        // Nine-slice: fixed corner in the source art, drawn at a slim screen corner
+        // so the rounded border keeps its shape at any panel size.
+        const int src = 52;   // corner size in the (upscaled) source texture
+        int dst = (int)MathUtils.Clamp(MathF.Min(size.X, size.Y) * 0.28f, 10f, 26f);
+
+        int x0 = (int)topLeft.X, y0 = (int)topLeft.Y;
+        int w = (int)size.X, h = (int)size.Y;
+        int tw = tex.Width, th = tex.Height;
+        int smx = tw - 2 * src, smy = th - 2 * src;         // source middle spans
+        int dmx = w - 2 * dst, dmy = h - 2 * dst;           // dest middle spans
+
+        void Slice(int dx, int dy, int dw, int dh, int sx, int sy, int sw, int sh) =>
+            _spriteBatch.Draw(tex, new Rectangle(dx, dy, dw, dh), new Rectangle(sx, sy, sw, sh), tint);
+
+        // Corners
+        Slice(x0, y0, dst, dst, 0, 0, src, src);
+        Slice(x0 + w - dst, y0, dst, dst, tw - src, 0, src, src);
+        Slice(x0, y0 + h - dst, dst, dst, 0, th - src, src, src);
+        Slice(x0 + w - dst, y0 + h - dst, dst, dst, tw - src, th - src, src, src);
+        // Edges
+        Slice(x0 + dst, y0, dmx, dst, src, 0, smx, src);                     // top
+        Slice(x0 + dst, y0 + h - dst, dmx, dst, src, th - src, smx, src);    // bottom
+        Slice(x0, y0 + dst, dst, dmy, 0, src, src, smy);                     // left
+        Slice(x0 + w - dst, y0 + dst, dst, dmy, tw - src, src, src, smy);    // right
+        // Centre
+        Slice(x0 + dst, y0 + dst, dmx, dmy, src, src, smx, smy);
+    }
+
     public void DrawVignette(Color color) =>
         _spriteBatch.Draw(_vignette, new Rectangle(0, 0, ScreenWidth, ScreenHeight), color);
 

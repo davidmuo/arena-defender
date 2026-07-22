@@ -403,12 +403,13 @@ was verified by the automated tests.
 
 ## 9. Asset credits
 
-All external assets are by **[Kenney](https://kenney.nl)** and licensed **Creative
-Commons CC0** (public domain):
+All external assets are licensed **Creative Commons CC0** (public domain):
 
-- Sprites — *Top-down Shooter* pack.
-- Sound effects — *Sci-fi Sounds*, *Impact Sounds*, *Digital Audio*, *Interface Sounds*.
+- Character/enemy sprites — **[Kenney](https://kenney.nl)** *Top-down Shooter* pack.
+- Sound effects — **Kenney** *Sci-fi Sounds*, *Impact Sounds*, *Digital Audio*, *Interface Sounds*.
+- UI kit (pixel font, panel frame, heart and input icons) — **Ninja Adventure Asset Pack**
+  by *Pixel-Boy & AAA*. The neon panel frame is a recolour of the pack's dialog box.
 
 Everything else — glows, particles, the vignette, the crosshair, the barrels and XP gems,
-the UI, and the entire looping music track (synthesized from sine waves at start-up) —
-is generated procedurally in code.
+the HUD/menu layout, and the entire looping music track (synthesized from sine waves at
+start-up) — is generated procedurally in code.

@@ -1,23 +1,29 @@
 using ArenaDefender.Core;
-using Color = Microsoft.Xna.Framework.Color;
 using ArenaDefender.Rendering;
+using Color = Microsoft.Xna.Framework.Color;
 
 namespace ArenaDefender.UI;
 
 /// <summary>
-/// The title screen: game name, a short "how to play" panel and a Start button.
-/// Returns true from <see cref="Update"/> on the frame the player chooses to begin.
+/// The title screen: the game name and a short roster on a framed neon panel, with
+/// a Start button. Returns true from <see cref="Update"/> when the player begins.
 /// </summary>
 public sealed class StartScreen
 {
     private readonly Button _startButton;
+    private readonly int _width;
+    private readonly int _height;
+    private readonly Vector2 _panelPos;
+    private readonly Vector2 _panelSize;
     private float _pulse;
 
     public StartScreen(int screenWidth, int screenHeight)
     {
-        _startButton = new Button("START",
-            new Vector2(screenWidth / 2f, screenHeight * 0.62f),
-            new Vector2(220, 60));
+        _width = screenWidth;
+        _height = screenHeight;
+        _panelSize = new Vector2(840, 580);
+        _panelPos = new Vector2(screenWidth / 2f - _panelSize.X / 2f, screenHeight / 2f - _panelSize.Y / 2f);
+        _startButton = new Button("START", new Vector2(screenWidth / 2f, _panelPos.Y + 360), new Vector2(240, 66));
     }
 
     public bool Update(InputState input, float deltaTime)
@@ -28,57 +34,47 @@ public sealed class StartScreen
 
     public void Draw(IRenderer renderer)
     {
-        float cx = renderer.ScreenWidth / 2f;
+        float cx = _width / 2f;
+        float top = _panelPos.Y;
 
-        // Soft glow halo behind the title.
-        renderer.DrawGlow(new Vector2(cx, renderer.ScreenHeight * 0.29f), 260f,
-            ColorUtils.WithAlpha(new Color(90, 170, 255), 0.25f));
+        renderer.DrawGlow(new Vector2(cx, top + 130), 320f, ColorUtils.WithAlpha(new Color(80, 170, 255), 0.22f));
+        renderer.DrawPanel(_panelPos, _panelSize, Color.White);
 
-        renderer.DrawTextCentered("ARENA", new Vector2(cx, renderer.ScreenHeight * 0.24f),
-            new Color(120, 220, 255), FontSize.Title);
-        renderer.DrawTextCentered("DEFENDER", new Vector2(cx, renderer.ScreenHeight * 0.34f),
-            Color.White, FontSize.Title);
+        renderer.DrawTextCentered("ARENA", new Vector2(cx, top + 78), new Color(120, 224, 240), FontSize.Title);
+        renderer.DrawTextCentered("DEFENDER", new Vector2(cx, top + 150), Color.White, FontSize.Title);
         renderer.DrawTextCentered("Survive the endless waves. Defeat enemies. Grab power-ups.",
-            new Vector2(cx, renderer.ScreenHeight * 0.44f), new Color(180, 190, 205));
+            new Vector2(cx, top + 232), new Color(190, 205, 220));
 
         _startButton.Draw(renderer);
 
-        // Gently pulsing prompt beneath the button (alpha driven by a sine wave).
-        float alpha = 0.55f + 0.45f * (0.5f + 0.5f * MathF.Sin(_pulse * 3f));
+        float alpha = 0.5f + 0.5f * (0.5f + 0.5f * MathF.Sin(_pulse * 3f));
         renderer.DrawTextCentered("Press ENTER or click START",
-            new Vector2(cx, renderer.ScreenHeight * 0.72f),
-            ColorUtils.WithAlpha(new Color(200, 210, 220), alpha));
+            new Vector2(cx, top + 428), ColorUtils.WithAlpha(new Color(200, 214, 226), alpha));
 
-        DrawLegend(renderer, cx);
+        DrawRoster(renderer, cx, top + 500);
     }
 
-    /// <summary>A rogues' gallery: the actual enemy sprites with their names.</summary>
-    private void DrawLegend(IRenderer renderer, float cx)
+    /// <summary>A gallery of the actual enemy sprites with their names.</summary>
+    private void DrawRoster(IRenderer renderer, float cx, float y)
     {
-        float y = renderer.ScreenHeight * 0.85f;
-        var labels = new Color(170, 180, 195);
-
         (string sprite, string name, float size)[] roster =
         {
-            ("chaser", "CHASER", 44f),
-            ("dasher", "DASHER", 40f),
-            ("turret", "TURRET", 46f),
-            ("brute", "BRUTE", 62f),
+            ("chaser", "CHASER", 46f),
+            ("dasher", "DASHER", 42f),
+            ("turret", "TURRET", 48f),
+            ("brute", "BRUTE", 64f),
         };
 
-        float spacing = 150f;
+        const float spacing = 168f;
         float startX = cx - spacing * (roster.Length - 1) / 2f;
-        float wobble = MathF.Sin(_pulse * 2f) * 0.08f;   // sprites idle-sway gently
+        float wobble = MathF.Sin(_pulse * 2f) * 0.08f;
 
         for (int i = 0; i < roster.Length; i++)
         {
             var slot = new Vector2(startX + i * spacing, y);
-            renderer.FillEllipse(slot + new Vector2(0, 18f), new Vector2(22f, 7f), new Color(0, 0, 0, 70));
+            renderer.FillEllipse(slot + new Vector2(0, 20f), new Vector2(22f, 7f), new Color(0, 0, 0, 70));
             renderer.DrawSprite(roster[i].sprite, slot, -MathF.PI / 2f + wobble, roster[i].size, Color.White);
-            renderer.DrawTextCentered(roster[i].name, slot + new Vector2(0, 40f), labels);
+            renderer.DrawTextCentered(roster[i].name, slot + new Vector2(0, 44f), new Color(180, 195, 210));
         }
-
-        renderer.DrawTextCentered("Power-ups:  + Heal    S Speed    R Rapid    D Damage    O Shield",
-            new Vector2(cx, y + 68f), labels);
     }
 }

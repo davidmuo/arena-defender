@@ -1,27 +1,31 @@
 using System.Collections.Generic;
 using ArenaDefender.Config;
-using Color = Microsoft.Xna.Framework.Color;
 using ArenaDefender.Core;
 using ArenaDefender.Entities;
 using ArenaDefender.Game;
 using ArenaDefender.Rendering;
 using ArenaDefender.Systems;
+using Color = Microsoft.Xna.Framework.Color;
 
 namespace ArenaDefender.UI;
 
 /// <summary>
-/// Draws the in-game heads-up display: health bar, lives, score, survival timer,
-/// difficulty meter and active power-up indicators. The health bar and score both
-/// animate toward their true values with Lerp, so they slide smoothly rather than
-/// snapping — two of the game's required linear-interpolation uses.
+/// Draws the in-game heads-up display on framed neon panels: an animated health
+/// bar with heart-icon lives, score/kills, a survival timer with difficulty meter,
+/// an XP bar, active power-up pills, and an icon-based controls hint. The health
+/// bar, score and XP all ease toward their true values with Lerp.
 /// </summary>
 public sealed class Hud
 {
+    private static readonly Color Accent = new(95, 214, 236);
+    private static readonly Color TextColor = new(216, 230, 240);
+    private static readonly Color Dim = new(150, 165, 185);
+    private static readonly Color PanelBg = new(235, 245, 255);   // tint for panels
+
     private float _displayedHealth;
     private float _displayedScore;
     private float _displayedXp;
 
-    // Maps each timed effect to its full duration, so its bar can show a fraction.
     private static readonly Dictionary<PlayerEffect, float> EffectDurations = new()
     {
         [PlayerEffect.SpeedBoost] = GameBalance.SpeedBoostDuration,
@@ -37,7 +41,6 @@ public sealed class Hud
         _displayedXp = 0f;
     }
 
-    /// <summary>Eases the displayed health and score toward their real values (Lerp).</summary>
     public void Update(float deltaTime, World world, ScoreTracker score)
     {
         _displayedHealth = MathUtils.SmoothTowards(_displayedHealth, world.Player.Health, 0.2f, deltaTime);
@@ -47,117 +50,129 @@ public sealed class Hud
     public void Draw(IRenderer renderer, World world, ScoreTracker score, DifficultyDirector difficulty,
                      LevelSystem levels)
     {
-        DrawHealthBar(renderer, world.Player);
-        DrawLives(renderer, world.Player);
-        DrawScore(renderer, score);
-        DrawTimer(renderer, difficulty);
-        DrawDifficultyMeter(renderer, difficulty);
+        DrawHealthPanel(renderer, world.Player);
+        DrawScorePanel(renderer, score);
+        DrawTimerPanel(renderer, difficulty);
+        DrawXpPanel(renderer, levels);
         DrawActiveEffects(renderer, world.Player);
-        DrawXpBar(renderer, levels);
         DrawControlsHint(renderer);
     }
 
-    /// <summary>Bottom-centre XP bar; the fill eases toward the true fraction (Lerp).</summary>
-    private void DrawXpBar(IRenderer renderer, LevelSystem levels)
+    private void DrawHealthPanel(IRenderer renderer, Player player)
     {
-        var size = new Vector2(460f, 12f);
-        var origin = new Vector2(renderer.ScreenWidth / 2f - size.X / 2f, renderer.ScreenHeight - 30f);
+        var origin = new Vector2(20, 18);
+        var panel = new Vector2(340, 112);
+        renderer.DrawPanel(origin, panel, PanelBg);
 
-        // Smooth the displayed fill; snap down on level rollover so it never runs backward.
-        float target = MathUtils.Clamp(levels.Fraction, 0f, 1f);
-        if (target < _displayedXp - 0.25f) _displayedXp = 0f;
-        _displayedXp = MathUtils.SmoothTowards(_displayedXp, target, 0.25f, 1f / 60f);
-
-        renderer.FillRectangle(origin, size, new Color(26, 30, 40));
-        renderer.FillRectangle(origin, new Vector2(size.X * _displayedXp, size.Y), new Color(120, 220, 110));
-        renderer.DrawRectangleOutline(origin, size, 1.5f, new Color(90, 110, 130));
-        renderer.DrawText($"LV {levels.Level}", origin + new Vector2(-64f, -6f), new Color(170, 240, 160));
-    }
-
-    private void DrawHealthBar(IRenderer renderer, Player player)
-    {
-        var origin = new Vector2(24, 24);
-        var size = new Vector2(300, 26);
+        // Health bar.
+        var barPos = new Vector2(origin.X + 22, origin.Y + 24);
+        var barSize = new Vector2(296, 24);
         float fraction = MathUtils.Clamp(_displayedHealth / player.MaxHealth, 0f, 1f);
+        renderer.FillRectangle(barPos, barSize, new Color(14, 18, 28));
+        Color health = ColorUtils.Lerp(new Color(214, 66, 66), new Color(96, 214, 120), fraction);
+        renderer.FillRectangle(barPos, new Vector2(barSize.X * fraction, barSize.Y), health);
+        renderer.DrawRectangleOutline(barPos, barSize, 2f, ColorUtils.WithAlpha(Accent, 0.7f));
+        renderer.DrawText($"{(int)_displayedHealth}/{(int)player.MaxHealth}",
+            barPos + new Vector2(8, 1), Color.White);
 
-        renderer.FillRectangle(origin, size, new Color(30, 30, 38));
-        // Fill colour Lerps red → green with remaining health.
-        Color healthColor = ColorUtils.Lerp(new Color(210, 60, 60), new Color(80, 210, 110), fraction);
-        renderer.FillRectangle(origin, new Vector2(size.X * fraction, size.Y), healthColor);
-        renderer.DrawRectangleOutline(origin, size, 2f, new Color(200, 210, 220));
-        renderer.DrawText($"HP  {(int)_displayedHealth} / {(int)player.MaxHealth}",
-            origin + new Vector2(8, 3), Color.White);
+        // Lives: label on the left, hearts on the right, on one lower row.
+        float rowY = origin.Y + 78;
+        renderer.DrawText("LIVES", new Vector2(origin.X + 22, rowY - 8), Dim);
+        for (int i = 0; i < GameBalance.PlayerStartLives; i++)
+        {
+            string sprite = i < player.Lives ? "heart_full" : "heart_empty";
+            renderer.DrawSprite(sprite, new Vector2(origin.X + 130 + i * 30, rowY), 0f, 24f, Color.White);
+        }
     }
 
-    private static void DrawLives(IRenderer renderer, Player player)
+    private void DrawScorePanel(IRenderer renderer, ScoreTracker score)
     {
-        var start = new Vector2(24, 60);
-        renderer.DrawText("LIVES", start, new Color(200, 210, 220));
-        for (int i = 0; i < player.Lives; i++)
-            renderer.FillCircle(start + new Vector2(76 + i * 26, 9), 8f, new Color(90, 220, 120));
+        var panel = new Vector2(268, 96);
+        var origin = new Vector2(renderer.ScreenWidth - panel.X - 18, 18);
+        renderer.DrawPanel(origin, panel, PanelBg);
+
+        DrawRightText(renderer, $"SCORE {(int)_displayedScore}",
+            origin.X + panel.X - 22, origin.Y + 22, new Color(255, 210, 110));
+        DrawRightText(renderer, $"KILLS {score.EnemiesDefeated}",
+            origin.X + panel.X - 22, origin.Y + 56, TextColor);
     }
 
-    private void DrawScore(IRenderer renderer, ScoreTracker score)
+    private static void DrawTimerPanel(IRenderer renderer, DifficultyDirector difficulty)
     {
-        string text = $"SCORE  {(int)_displayedScore}";
-        Vector2 measured = renderer.MeasureText(text);
-        renderer.DrawText(text, new Vector2(renderer.ScreenWidth - measured.X - 24, 24), Color.White);
+        var panel = new Vector2(200, 74);
+        var origin = new Vector2(renderer.ScreenWidth / 2f - panel.X / 2f, 14);
+        renderer.DrawPanel(origin, panel, PanelBg);
 
-        string kills = $"KILLS  {score.EnemiesDefeated}";
-        Vector2 km = renderer.MeasureText(kills);
-        renderer.DrawText(kills, new Vector2(renderer.ScreenWidth - km.X - 24, 50), new Color(180, 190, 205));
-    }
-
-    private static void DrawTimer(IRenderer renderer, DifficultyDirector difficulty)
-    {
         int totalSeconds = (int)difficulty.Elapsed;
         string time = $"{totalSeconds / 60:00}:{totalSeconds % 60:00}";
-        renderer.DrawTextCentered(time, new Vector2(renderer.ScreenWidth / 2f, 30), Color.White);
+        renderer.DrawTextCentered(time, new Vector2(renderer.ScreenWidth / 2f, origin.Y + 26), Color.White);
+
+        var meter = new Vector2(origin.X + 24, origin.Y + 50);
+        var meterSize = new Vector2(panel.X - 48, 8);
+        renderer.FillRectangle(meter, meterSize, new Color(14, 18, 28));
+        Color color = ColorUtils.Lerp(new Color(80, 180, 230), new Color(230, 90, 70), difficulty.Intensity);
+        renderer.FillRectangle(meter, new Vector2(meterSize.X * difficulty.Intensity, meterSize.Y), color);
     }
 
-    private static void DrawDifficultyMeter(IRenderer renderer, DifficultyDirector difficulty)
+    private void DrawXpPanel(IRenderer renderer, LevelSystem levels)
     {
-        var origin = new Vector2(renderer.ScreenWidth / 2f - 90, 50);
-        var size = new Vector2(180, 8);
-        renderer.FillRectangle(origin, size, new Color(30, 30, 38));
-        Color color = ColorUtils.Lerp(new Color(80, 150, 230), new Color(230, 90, 70), difficulty.Intensity);
-        renderer.FillRectangle(origin, new Vector2(size.X * difficulty.Intensity, size.Y), color);
+        var panel = new Vector2(520, 40);
+        var origin = new Vector2(renderer.ScreenWidth / 2f - panel.X / 2f, renderer.ScreenHeight - 52);
+        renderer.DrawPanel(origin, panel, PanelBg);
+
+        renderer.DrawText($"LV {levels.Level}", origin + new Vector2(18, 9), new Color(170, 240, 160));
+
+        var bar = new Vector2(origin.X + 92, origin.Y + 13);
+        var barSize = new Vector2(panel.X - 116, 14);
+        float target = MathUtils.Clamp(levels.Fraction, 0f, 1f);
+        if (target < _displayedXp - 0.25f) _displayedXp = 0f;      // snap on level roll-over
+        _displayedXp = MathUtils.SmoothTowards(_displayedXp, target, 0.25f, 1f / 60f);
+        renderer.FillRectangle(bar, barSize, new Color(14, 18, 28));
+        renderer.FillRectangle(bar, new Vector2(barSize.X * _displayedXp, barSize.Y), new Color(120, 224, 120));
+        renderer.DrawRectangleOutline(bar, barSize, 1.5f, ColorUtils.WithAlpha(Accent, 0.6f));
     }
 
     private static void DrawActiveEffects(IRenderer renderer, Player player)
     {
-        var pos = new Vector2(24, renderer.ScreenHeight - 60);
-        renderer.DrawText("POWER-UPS", pos - new Vector2(0, 24), new Color(180, 190, 205));
-
+        var pos = new Vector2(20, 144);   // just below the health panel
         int index = 0;
         foreach (KeyValuePair<PlayerEffect, float> effect in player.ActiveEffects)
         {
             float duration = EffectDurations.TryGetValue(effect.Key, out float d) ? d : 1f;
             float fraction = MathUtils.Clamp(effect.Value / duration, 0f, 1f);
-            var slot = pos + new Vector2(index * 150, 0);
+            var slot = pos + new Vector2(0, index * 34);
 
-            renderer.FillRectangle(slot, new Vector2(140, 28), new Color(30, 34, 46));
-            renderer.FillRectangle(slot, new Vector2(140 * fraction, 28), new Color(60, 90, 140));
-            renderer.DrawRectangleOutline(slot, new Vector2(140, 28), 1.5f, new Color(120, 140, 180));
-            renderer.DrawText($"{Label(effect.Key)} {effect.Value:0.0}s", slot + new Vector2(6, 5), Color.White);
+            var size = new Vector2(190, 30);
+            renderer.DrawPanel(slot, size, new Color(210, 230, 245));
+            renderer.FillRectangle(slot + new Vector2(10, 21), new Vector2((size.X - 20) * fraction, 4),
+                new Color(120, 200, 240));
+            renderer.DrawText($"{Label(effect.Key)}  {effect.Value:0.0}s", slot + new Vector2(12, 5), Color.White);
             index++;
         }
     }
 
     private static string Label(PlayerEffect effect) => effect switch
     {
-        PlayerEffect.SpeedBoost => "SPD",
+        PlayerEffect.SpeedBoost => "SPEED",
         PlayerEffect.RapidFire => "RAPID",
-        PlayerEffect.DamageBoost => "DMG",
+        PlayerEffect.DamageBoost => "DAMAGE",
         PlayerEffect.Shield => "SHIELD",
         _ => effect.ToString()
     };
 
-    private static void DrawControlsHint(IRenderer renderer)
+    private void DrawControlsHint(IRenderer renderer)
     {
-        const string hint = "WASD / Arrows: move    Mouse: aim    Click / Space: shoot";
-        Vector2 m = renderer.MeasureText(hint);
-        renderer.DrawText(hint, new Vector2(renderer.ScreenWidth - m.X - 24, renderer.ScreenHeight - 34),
-            new Color(150, 160, 175));
+        float y = renderer.ScreenHeight - 84;
+        float x = renderer.ScreenWidth - 250;
+        renderer.DrawSprite("key_kbd", new Vector2(x, y), 0f, 30f, Color.White);
+        renderer.DrawText("Move", new Vector2(x + 22, y - 10), Dim);
+        renderer.DrawSprite("key_mouse", new Vector2(x + 118, y), 0f, 30f, Color.White);
+        renderer.DrawText("Aim / Fire", new Vector2(x + 138, y - 10), Dim);
+    }
+
+    private static void DrawRightText(IRenderer renderer, string text, float rightX, float y, Color color)
+    {
+        Vector2 m = renderer.MeasureText(text);
+        renderer.DrawText(text, new Vector2(rightX - m.X, y), color);
     }
 }

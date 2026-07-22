@@ -1,19 +1,20 @@
 using ArenaDefender.Core;
-using Color = Microsoft.Xna.Framework.Color;
 using ArenaDefender.Rendering;
+using Color = Microsoft.Xna.Framework.Color;
 
 namespace ArenaDefender.UI;
 
 /// <summary>
-/// A clickable UI button that hit-tests against the mouse and animates its hover
-/// highlight with Lerp (a UI-animation use of linear interpolation).
+/// A clickable UI button rendered on a nine-slice neon panel. Hover state (and a
+/// small "pop" scale plus a selection arrow) is animated with Lerp — a UI use of
+/// linear interpolation.
 /// </summary>
 public sealed class Button
 {
     private readonly string _label;
     private readonly Vector2 _center;
     private readonly Vector2 _size;
-    private float _hover; // 0..1 smoothed hover amount
+    private float _hover;   // 0..1 smoothed hover amount
 
     public Button(string label, Vector2 center, Vector2 size)
     {
@@ -28,10 +29,7 @@ public sealed class Button
         point.X >= TopLeft.X && point.X <= TopLeft.X + _size.X &&
         point.Y >= TopLeft.Y && point.Y <= TopLeft.Y + _size.Y;
 
-    /// <summary>
-    /// Updates the hover animation and returns true if the button was clicked
-    /// this frame (mouse released over it, or a confirm key was pressed).
-    /// </summary>
+    /// <summary>Updates the hover animation and returns true if activated this frame.</summary>
     public bool Update(InputState input, float deltaTime)
     {
         bool hovered = Contains(input.AimPosition);
@@ -41,13 +39,23 @@ public sealed class Button
 
     public void Draw(IRenderer renderer)
     {
-        Color idle = new(40, 54, 78);
-        Color hot = new(70, 130, 200);
-        Color fill = ColorUtils.Lerp(idle, hot, _hover);        // hover colour Lerp
-        Color border = ColorUtils.Lerp(new Color(90, 110, 150), Color.White, _hover);
+        float pop = 1f + 0.05f * _hover;
+        Vector2 size = _size * pop;
+        Vector2 topLeft = _center - size * 0.5f;
 
-        renderer.FillRectangle(TopLeft, _size, fill);
-        renderer.DrawRectangleOutline(TopLeft, _size, 2.5f, border);
-        renderer.DrawTextCentered(_label, _center, Color.White);
+        // Panel brightens from dim to full on hover (tint multiplies the sprite).
+        Color panelTint = ColorUtils.Lerp(new Color(150, 168, 190), Color.White, _hover);
+        renderer.DrawPanel(topLeft, size, panelTint);
+
+        Color textColor = ColorUtils.Lerp(new Color(205, 224, 236), Color.White, _hover);
+        renderer.DrawTextCentered(_label, _center + new Vector2(0, -1), textColor);
+
+        // A selection arrow slides in from the left edge when hovered.
+        if (_hover > 0.05f)
+        {
+            float slide = MathUtils.Lerp(18f, 6f, _hover);
+            Vector2 arrowPos = new(topLeft.X - slide, _center.Y);
+            renderer.DrawSprite("arrow", arrowPos, 0f, 26f, ColorUtils.WithAlpha(new Color(120, 230, 255), _hover));
+        }
     }
 }
