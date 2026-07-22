@@ -1,0 +1,69 @@
+
+#----------------------------- Global Properties ----------------------------#
+
+/outputDir:bin/$(Platform)
+/intermediateDir:obj/$(Platform)
+/platform:DesktopGL
+/config:
+/profile:Reach
+/compress:False
+
+#-------------------------------- References --------------------------------#
+
+
+#---------------------------------- Content ---------------------------------#
+
+#begin GameFont.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/build:GameFont.spritefont
+
+#begin TitleFont.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/build:TitleFont.spritefont
+
+#begin Sounds/shoot.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/build:Sounds/shoot.ogg
+
+#begin Sounds/hit.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/build:Sounds/hit.ogg
+
+#begin Sounds/explosion.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/build:Sounds/explosion.ogg
+
+#begin Sounds/bigboom.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/build:Sounds/bigboom.ogg
+
+#begin Sounds/hurt.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/build:Sounds/hurt.ogg
+
+#begin Sounds/pickup.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/build:Sounds/pickup.ogg
+
+#begin Sounds/xp.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/build:Sounds/xp.ogg
+
+#begin Sounds/levelup.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/build:Sounds/levelup.ogg
+
+#begin Sounds/click.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/build:Sounds/click.ogg
