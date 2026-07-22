@@ -38,7 +38,7 @@ dotnet test                                # runs the full xUnit suite (81 tests
 ```
 
 The solution (`ArenaDefender.sln`) contains the game project and the
-`Tests/ArenaDefender.Tests` xUnit project.
+`UnitTests/ArenaDefender.Tests` xUnit project.
 
 ## Controls
 
@@ -52,7 +52,10 @@ The solution (`ArenaDefender.sln`) contains the game project and the
 
 ---
 
-## Objective & loop
+## How to play
+
+Aim with the mouse and hold **Left-click** or **Space** to fire; move with **WASD**/arrows
+(see the Controls table above). Then:
 
 - Enemies spawn from the screen edges and home in on you.
 - Shoot them to earn points; you also earn points continuously for surviving.
@@ -232,7 +235,7 @@ every public type. Logic is covered by an xUnit suite of 81 tests (`dotnet test`
 | `Game/` | `World`, `GameController`, `GameState`, `ArenaDefenderHost` |
 | `Content/` | SpriteFonts and sounds built by the MonoGame content pipeline |
 | `Sprites/` | PNG sprite art loaded at runtime |
-| `Tests/` | `ArenaDefender.Tests` — xUnit project (81 tests) |
+| `UnitTests/` | `ArenaDefender.Tests` — xUnit project (81 tests) |
 | `docs/` | `REPORT.md` — full technical report with diagrams |
 
 ---

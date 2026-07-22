@@ -15,12 +15,12 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Icon.ico</ApplicationIcon>
   </PropertyGroup>
-  <!-- The unit-test project lives under Tests/; keep it out of the game build. -->
+  <!-- The unit-test project lives under UnitTests/; keep it out of the game build. -->
   <ItemGroup>
-    <Compile Remove="Tests\**" />
-    <EmbeddedResource Remove="Tests\**" />
-    <None Remove="Tests\**" />
-    <Content Remove="Tests\**" />
+    <Compile Remove="UnitTests\**" />
+    <EmbeddedResource Remove="UnitTests\**" />
+    <None Remove="UnitTests\**" />
+    <Content Remove="UnitTests\**" />
   </ItemGroup>
   <ItemGroup>
     <None Remove="Icon.ico" />

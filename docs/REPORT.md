@@ -16,7 +16,9 @@ survival time.
 
 This report documents the system architecture, the mathematics used in gameplay, the
 object-oriented design and SOLID principles applied, the exception-handling strategy,
-the automated testing approach, and the development process.
+the automated testing approach, and the development process. It serves as both the
+**Application Design Document** (sections 2–6, including the design-decision justifications
+in §5.1) and the **Testing Strategy** (section 7).
 
 ### Build, run and test
 
@@ -98,7 +100,7 @@ graph TD
 | `Rendering/` | `IRenderer` abstraction, `SpriteBatchRenderer`, colour helpers |
 | `UI/` | `Hud`, `StartScreen`, `GameOverScreen`, `UpgradeScreen`, `Button` |
 | `Game/` | `World`, `GameController`, `GameState`, `ArenaDefenderHost` |
-| `Tests/` | xUnit test project |
+| `UnitTests/` | xUnit test project |
 | `docs/` | This report |
 
 ### Game state machine
@@ -278,6 +280,20 @@ Other practices: an immutable `Vector2` value type; composition (`Player` *has-a
 `Weapon` and a `PlayerStats`); a single `GameBalance` configuration file; and thorough
 XML-documentation comments on every public type.
 
+### 5.1 Design decisions — data structures and patterns justified
+
+| Choice | Why it was chosen |
+| --- | --- |
+| **`Vector2` as an immutable `readonly struct`** | Positions and velocities are small, copied constantly, and semantically *values*. A struct avoids heap allocations and garbage-collection pressure in the per-frame hot path, and immutability removes a whole class of aliasing bugs (returning a new vector instead of mutating in place). |
+| **`List<T>` for entity collections** (`Enemies`, `Projectiles`, `Gems`, …) | The game needs fast index/`foreach` iteration every frame and cheap append on spawn; `List<T>` gives O(1) amortised add and contiguous iteration. End-of-frame cleanup uses `List.RemoveAll`, which compacts in a single pass, avoiding the cost and bugs of removing while iterating. |
+| **`Dictionary<Enum, Func<…>>` registry factories** | `EnemyFactory` / `PowerUpFactory` map a type key to a creation delegate. This is the Factory pattern realised so that adding a new type is one dictionary entry — an Open/Closed extension point — while `TryGetValue` gives clean validation of unknown keys. |
+| **Enum + `switch` state machine** (`GameState`) | With only four top-level phases, an explicit enum state machine in `GameController` is the simplest correct design: it is trivial to read, makes the legal transitions obvious, and needs no extra allocation or indirection compared with a polymorphic state-object pattern. |
+| **Interface abstractions** (`IRenderer`, `ISoundPlayer`, `IGameFeedback`, `IEnemyFactory`) | Dependency Inversion: gameplay depends on small interfaces, not MonoGame types. This is what makes ~85% of the game **unit-testable without a graphics device**, and lets presentation (particles, shake, audio) be swapped or removed without touching rules. |
+| **`Dictionary<PlayerEffect,float>` for timed buffs** | Power-up effects are sparse (usually zero or one active) and keyed by kind; a dictionary of remaining-time makes "refresh, don't stack" and per-effect queries natural. |
+| **`HashSet<GameObject>` inside a piercing projectile** | A pierce shot must hit each enemy at most once; a set gives O(1) "already struck?" checks. |
+| **Central `GameBalance` static config** | Every tunable constant lives in one file, so balancing never means hunting through logic, and the classes read as intention-revealing formulas rather than magic numbers. |
+| **Trauma-based (squared) screen shake** | Storing a single `trauma` scalar and taking `trauma²` gives a natural non-linear response (small hits barely register, big ones are violent) and decays smoothly, which is far simpler and better-feeling than scripting individual shakes. |
+
 ---
 
 ## 6. Exception handling
@@ -301,11 +317,22 @@ The game uses a layered error-handling strategy:
 
 ---
 
-## 7. Testing approach
+## 7. Testing strategy
 
 Testing uses **xUnit**. Because the core logic is deliberately decoupled from MonoGame,
 the majority of the game can be tested headlessly, with no graphics device. The suite
-focuses on the logic most likely to break and most important to correctness.
+lives in a separate project, `UnitTests/ArenaDefender.Tests`, and follows four principles:
+
+- **Focused on logic, not rendering.** Tests target business logic and mathematics
+  (health/damage, scoring, distance, vectors, collision helpers, difficulty, upgrades),
+  never drawing or window code — matching the brief.
+- **Independent & repeatable.** Every test constructs its own objects and shares no state;
+  randomness is either seeded (`new Random(1234)`) or asserted over invariants, so runs are
+  deterministic.
+- **Well named.** Names read as specifications, e.g.
+  `LethalDamage_ConsumesLivesThenDies`, `AddXp_LargeAmount_RollsThroughMultipleLevels`.
+- **Data-driven where useful.** `[Theory]` with `[InlineData]` covers many cases per test
+  (e.g. the dot/cross product sign table, clamp bounds, multi-shot counts).
 
 | Test class | What it verifies |
 | --- | --- |
@@ -322,13 +349,32 @@ focuses on the logic most likely to break and most important to correctness.
 | `WeaponTests` | Volley count, projectile speed, spread direction, faction |
 | `ProjectileTests` | Pierce accounting (single/double pierce, no double-hit) |
 
-**Result:** all **81** test cases pass.
+### Edge cases explicitly tested
+
+Beyond the happy path, the suite deliberately exercises boundary and failure conditions:
+
+- **Zero-vector normalisation** returns zero instead of dividing by zero (`Vector2Tests`).
+- **Exact-touch collision** (distance == sum of radii) counts as an overlap (`CollisionTests`).
+- **Clamp/Remap out-of-range** inputs saturate at the bounds rather than extrapolating.
+- **Multi-level XP roll-over** — a single large XP award crosses several thresholds and queues
+  the correct number of level-ups with the right remainder (`LevelSystemTests`).
+- **Invulnerability window** — a second hit during i-frames is ignored; a shield blocks all
+  damage; three lethal hits are needed to exhaust all lives (`PlayerTests`).
+- **Fractional survival time** accumulates across sub-second frames before awarding a point.
+- **Capped upgrades** are never offered once maxed; a piercing shot never double-counts the
+  same target (`UpgradePoolTests`, `ProjectileTests`).
+- **Invalid input** — null dependencies and unknown enemy/power-up types throw the expected
+  `ArgumentNullException` / `ArgumentOutOfRangeException` (`FactoryTests`).
+
+### Results
+
+All **81** test cases pass:
 
 ```
 Passed!  - Failed: 0, Passed: 81, Skipped: 0, Total: 81
 ```
 
-Run them with `dotnet test`.
+Run them with `dotnet test` from the repository root.
 
 ---
 
