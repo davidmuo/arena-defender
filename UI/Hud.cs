@@ -60,57 +60,58 @@ public sealed class Hud
         DrawControlsHint(renderer);
     }
 
+    private const float TopY = 16f;   // shared top edge for the three top panels
+
     private void DrawHealthPanel(IRenderer renderer, Player player)
     {
-        var origin = new Vector2(20, 18);
-        var panel = new Vector2(340, 112);
+        var origin = new Vector2(20, TopY);
+        var panel = new Vector2(330, 112);
         renderer.DrawPanel(origin, panel, PanelBg);
 
-        // Health bar.
-        var barPos = new Vector2(origin.X + 22, origin.Y + 24);
-        var barSize = new Vector2(296, 24);
+        // Health bar with the value centred on it.
+        var barPos = new Vector2(origin.X + 24, origin.Y + 26);
+        var barSize = new Vector2(panel.X - 48, 26);
         float fraction = MathUtils.Clamp(_displayedHealth / player.MaxHealth, 0f, 1f);
         renderer.FillRectangle(barPos, barSize, new Color(14, 18, 28));
         Color health = ColorUtils.Lerp(new Color(214, 66, 66), new Color(96, 214, 120), fraction);
         renderer.FillRectangle(barPos, new Vector2(barSize.X * fraction, barSize.Y), health);
         renderer.DrawRectangleOutline(barPos, barSize, 2f, ColorUtils.WithAlpha(Accent, 0.7f));
-        renderer.DrawText($"{(int)_displayedHealth}/{(int)player.MaxHealth}",
-            barPos + new Vector2(8, 1), Color.White);
+        renderer.DrawTextCentered($"{(int)_displayedHealth} / {(int)player.MaxHealth}",
+            barPos + barSize * 0.5f, Color.White);
 
-        // Lives: label on the left, hearts on the right, on one lower row.
-        float rowY = origin.Y + 78;
-        renderer.DrawText("LIVES", new Vector2(origin.X + 22, rowY - 8), Dim);
+        // Lives: label on the left, hearts to the right, vertically centred.
+        float rowY = origin.Y + 82;
+        renderer.DrawText("LIVES", new Vector2(origin.X + 24, rowY - 10), Dim);
         for (int i = 0; i < GameBalance.PlayerStartLives; i++)
         {
             string sprite = i < player.Lives ? "heart_full" : "heart_empty";
-            renderer.DrawSprite(sprite, new Vector2(origin.X + 130 + i * 30, rowY), 0f, 24f, Color.White);
+            renderer.DrawSprite(sprite, new Vector2(origin.X + 132 + i * 32, rowY), 0f, 26f, Color.White);
         }
     }
 
     private void DrawScorePanel(IRenderer renderer, ScoreTracker score)
     {
-        var panel = new Vector2(268, 96);
-        var origin = new Vector2(renderer.ScreenWidth - panel.X - 18, 18);
+        var panel = new Vector2(300, 112);
+        var origin = new Vector2(renderer.ScreenWidth - panel.X - 20, TopY);
         renderer.DrawPanel(origin, panel, PanelBg);
 
-        DrawRightText(renderer, $"SCORE {(int)_displayedScore}",
-            origin.X + panel.X - 22, origin.Y + 22, new Color(150, 100, 30));
-        DrawRightText(renderer, $"KILLS {score.EnemiesDefeated}",
-            origin.X + panel.X - 22, origin.Y + 56, TextColor);
+        float rightX = origin.X + panel.X - 26;
+        DrawRightText(renderer, $"SCORE  {(int)_displayedScore}", rightX, origin.Y + 32, new Color(150, 100, 30));
+        DrawRightText(renderer, $"KILLS  {score.EnemiesDefeated}", rightX, origin.Y + 66, TextColor);
     }
 
     private static void DrawTimerPanel(IRenderer renderer, DifficultyDirector difficulty)
     {
-        var panel = new Vector2(200, 74);
-        var origin = new Vector2(renderer.ScreenWidth / 2f - panel.X / 2f, 14);
+        var panel = new Vector2(210, 84);
+        var origin = new Vector2(renderer.ScreenWidth / 2f - panel.X / 2f, TopY);
         renderer.DrawPanel(origin, panel, PanelBg);
 
         int totalSeconds = (int)difficulty.Elapsed;
         string time = $"{totalSeconds / 60:00}:{totalSeconds % 60:00}";
-        renderer.DrawTextCentered(time, new Vector2(renderer.ScreenWidth / 2f, origin.Y + 26), Ink);
+        renderer.DrawTextCentered(time, new Vector2(renderer.ScreenWidth / 2f, origin.Y + 30), Ink);
 
-        var meter = new Vector2(origin.X + 24, origin.Y + 50);
-        var meterSize = new Vector2(panel.X - 48, 8);
+        var meter = new Vector2(origin.X + 26, origin.Y + 58);
+        var meterSize = new Vector2(panel.X - 52, 8);
         renderer.FillRectangle(meter, meterSize, new Color(14, 18, 28));
         Color color = ColorUtils.Lerp(new Color(80, 180, 230), new Color(230, 90, 70), difficulty.Intensity);
         renderer.FillRectangle(meter, new Vector2(meterSize.X * difficulty.Intensity, meterSize.Y), color);
@@ -118,14 +119,17 @@ public sealed class Hud
 
     private void DrawXpPanel(IRenderer renderer, LevelSystem levels)
     {
-        var panel = new Vector2(520, 40);
-        var origin = new Vector2(renderer.ScreenWidth / 2f - panel.X / 2f, renderer.ScreenHeight - 52);
+        var panel = new Vector2(560, 44);
+        var origin = new Vector2(renderer.ScreenWidth / 2f - panel.X / 2f, renderer.ScreenHeight - 66);
         renderer.DrawPanel(origin, panel, PanelBg);
 
-        renderer.DrawText($"LV {levels.Level}", origin + new Vector2(18, 9), new Color(70, 130, 55));
+        // "LV n" on the left; the bar starts after it (measured, so it never overlaps).
+        string lv = $"LV {levels.Level}";
+        renderer.DrawText(lv, new Vector2(origin.X + 20, origin.Y + 13), new Color(70, 130, 55));
+        float barX = origin.X + 22 + renderer.MeasureText(lv).X + 18;
 
-        var bar = new Vector2(origin.X + 92, origin.Y + 13);
-        var barSize = new Vector2(panel.X - 116, 14);
+        var bar = new Vector2(barX, origin.Y + 15);
+        var barSize = new Vector2(origin.X + panel.X - 22 - barX, 15);
         float target = MathUtils.Clamp(levels.Fraction, 0f, 1f);
         if (target < _displayedXp - 0.25f) _displayedXp = 0f;      // snap on level roll-over
         _displayedXp = MathUtils.SmoothTowards(_displayedXp, target, 0.25f, 1f / 60f);

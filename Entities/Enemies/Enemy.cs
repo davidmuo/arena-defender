@@ -120,7 +120,7 @@ public abstract class Enemy : GameObject
     protected virtual Color SpriteTint => Color.White;
 
     /// <summary>Sprite height as a multiple of the collision radius.</summary>
-    protected virtual float SpriteSizeFactor => 2.8f;
+    protected virtual float SpriteSizeFactor => 3.2f;
 
     /// <summary>Angle the sprite should face. Default: direction of travel.</summary>
     protected virtual float VisualAngle => _movementAngle;

@@ -221,7 +221,7 @@ public sealed class Player : GameObject
         // frames from the aim angle, and animate a vertical bob while moving.
         float moving = MathUtils.Clamp(Velocity.Length / 80f, 0f, 1f);
         float stretch = 1f + MathF.Sin(_walkPhase * 2f) * 0.07f * moving;
-        renderer.DrawSpriteStretched(FacingSprite(FacingAngle), Position, 0f, Radius * 2.7f, stretch, tint);
+        renderer.DrawSpriteStretched(FacingSprite(FacingAngle), Position, 0f, Radius * 3.1f, stretch, tint);
 
         if (IsShielded)
         {

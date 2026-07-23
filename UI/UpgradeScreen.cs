@@ -12,9 +12,9 @@ namespace ArenaDefender.UI;
 /// </summary>
 public sealed class UpgradeScreen
 {
-    private const float CardWidth = 280f;
-    private const float CardHeight = 210f;
-    private const float CardSpacing = 310f;
+    private const float CardWidth = 300f;
+    private const float CardHeight = 224f;
+    private const float CardSpacing = 326f;
 
     private readonly UpgradeDefinition[] _choices;
     private readonly float[] _hover;
@@ -59,15 +59,15 @@ public sealed class UpgradeScreen
     public void Draw(IRenderer renderer)
     {
         renderer.FillRectangle(Vector2.Zero, new Vector2(_width, _height),
-            ColorUtils.WithAlpha(Color.Black, 0.6f * _appear));
+            ColorUtils.WithAlpha(Color.Black, 0.76f * _appear));
 
         float cx = _width / 2f;
-        renderer.DrawGlow(new Vector2(cx, _height * 0.28f), 280f,
-            ColorUtils.WithAlpha(new Color(120, 235, 120), 0.22f * _appear));
-        renderer.DrawTextCentered("LEVEL UP!", new Vector2(cx, _height * 0.26f),
-            ColorUtils.WithAlpha(new Color(140, 235, 120), _appear), FontSize.Title);
+        renderer.DrawGlow(new Vector2(cx, _height * 0.24f), 300f,
+            ColorUtils.WithAlpha(new Color(120, 235, 120), 0.25f * _appear));
+        renderer.DrawTextCentered("LEVEL UP!", new Vector2(cx, _height * 0.22f),
+            ColorUtils.WithAlpha(new Color(150, 240, 130), _appear), FontSize.Title);
         renderer.DrawTextCentered("Choose an upgrade",
-            new Vector2(cx, _height * 0.35f), ColorUtils.WithAlpha(new Color(200, 214, 226), _appear));
+            new Vector2(cx, _height * 0.31f), ColorUtils.WithAlpha(new Color(210, 222, 232), _appear));
 
         for (int i = 0; i < _choices.Length; i++)
             DrawCard(renderer, i);
@@ -85,16 +85,19 @@ public sealed class UpgradeScreen
         Color tint = ColorUtils.Lerp(new Color(214, 208, 196), Color.White, hover);
         renderer.DrawPanel(topLeft, size, ColorUtils.WithAlpha(tint, _appear));
 
-        renderer.DrawTextCentered(upgrade.Name, center - new Vector2(0f, 62f),
+        // A divider under the title keeps name and description from crowding.
+        renderer.DrawTextCentered(upgrade.Name, center - new Vector2(0f, 74f),
             ColorUtils.WithAlpha(new Color(150, 96, 28), _appear));
-        DrawWrapped(renderer, upgrade.Description, center - new Vector2(0, 6f), CardWidth - 46f,
+        renderer.FillRectangle(new Vector2(center.X - CardWidth * 0.36f, center.Y - 46f),
+            new Vector2(CardWidth * 0.72f, 2f), ColorUtils.WithAlpha(new Color(150, 120, 80), 0.6f * _appear));
+        DrawWrapped(renderer, upgrade.Description, center + new Vector2(0, 2f), CardWidth - 52f,
             ColorUtils.WithAlpha(new Color(60, 50, 42), _appear));
-        renderer.DrawTextCentered("CLICK TO SELECT", center + new Vector2(0f, 76f),
+        renderer.DrawTextCentered("CLICK TO SELECT", center + new Vector2(0f, 82f),
             ColorUtils.WithAlpha(new Color(120, 104, 92), _appear * (0.5f + 0.5f * hover)), FontSize.Normal, 0.85f);
 
         if (hover > 0.05f)
-            renderer.DrawSprite("arrow", new Vector2(topLeft.X - MathUtils.Lerp(16f, 6f, hover), center.Y - 62f),
-                0f, 26f, ColorUtils.WithAlpha(new Color(120, 235, 255), hover));
+            renderer.DrawSprite("arrow", new Vector2(topLeft.X - MathUtils.Lerp(16f, 6f, hover), center.Y - 74f),
+                0f, 26f, ColorUtils.WithAlpha(new Color(150, 96, 28), hover));
     }
 
     /// <summary>Word-wraps a description to fit the card width, centred, across up to a few lines.</summary>

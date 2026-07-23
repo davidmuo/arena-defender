@@ -269,21 +269,23 @@ public sealed class GameController
                 break;
         }
 
-        DrawCrosshair(renderer);
+        // The aiming crosshair only makes sense while actually playing.
+        if (_state == GameState.Playing)
+            DrawCrosshair(renderer);
     }
 
     /// <summary>Custom crosshair drawn at the mouse position (the OS cursor is hidden).</summary>
     private void DrawCrosshair(IRenderer renderer)
     {
         Vector2 aim = _lastInput.AimPosition;
-        var color = ColorUtils.WithAlpha(new Color(150, 240, 255), 0.9f);
+        var color = ColorUtils.WithAlpha(new Color(40, 40, 50), 0.9f);
 
-        renderer.DrawCircleOutline(aim, 9f, 1.5f, color);
-        renderer.FillCircle(aim, 1.8f, color);
+        renderer.DrawCircleOutline(aim, 10f, 2f, color);
+        renderer.FillCircle(aim, 2f, color);
         for (int i = 0; i < 4; i++)
         {
             Vector2 dir = Vector2.FromAngle(i * MathF.PI / 2f);
-            renderer.DrawLine(aim + dir * 5f, aim + dir * 13f, 1.5f, color);
+            renderer.DrawLine(aim + dir * 6f, aim + dir * 15f, 2f, color);
         }
     }
 

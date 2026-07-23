@@ -42,15 +42,15 @@ public sealed class UpgradePool
             _ => true,
             p => p.Stats.FireRateMultiplier += GameBalance.UpgradeFireRateBonus),
 
-        new UpgradeDefinition("MULTI-SHOT", "Fire +1 projectile per volley",
+        new UpgradeDefinition("MULTI-SHOT", "+1 projectile per shot",
             p => p.Stats.MultiShot < GameBalance.MaxMultiShot,
             p => p.Stats.MultiShot++),
 
-        new UpgradeDefinition("PIERCE", "Shots pass through +1 enemy",
+        new UpgradeDefinition("PIERCE", "Shots pierce +1 enemy",
             p => p.Stats.Pierce < GameBalance.MaxPierce,
             p => p.Stats.Pierce++),
 
-        new UpgradeDefinition("VITALITY", $"+{GameBalance.UpgradeMaxHealthBonus:0} max HP, heal same",
+        new UpgradeDefinition("VITALITY", $"+{GameBalance.UpgradeMaxHealthBonus:0} max HP, healed",
             _ => true,
             p => p.IncreaseMaxHealth(GameBalance.UpgradeMaxHealthBonus)),
 
@@ -58,11 +58,11 @@ public sealed class UpgradePool
             _ => true,
             p => p.Stats.SpeedMultiplier += GameBalance.UpgradeSpeedBonus),
 
-        new UpgradeDefinition("CRITICAL", $"+{GameBalance.UpgradeCritBonus:P0} crit chance (2x damage)",
+        new UpgradeDefinition("CRITICAL", $"+{GameBalance.UpgradeCritBonus:P0} crit chance",
             p => p.Stats.CritChance < GameBalance.MaxCritChance,
             p => p.Stats.CritChance += GameBalance.UpgradeCritBonus),
 
-        new UpgradeDefinition("MAGNETISM", $"XP pull range +{GameBalance.UpgradeMagnetBonus:P0}",
+        new UpgradeDefinition("MAGNETISM", $"+{GameBalance.UpgradeMagnetBonus:P0} XP pickup range",
             _ => true,
             p => p.Stats.MagnetMultiplier += GameBalance.UpgradeMagnetBonus),
     };
