@@ -36,7 +36,9 @@ public abstract class PowerUp : GameObject
 
     public abstract PowerUpKind Kind { get; }
     protected abstract Color IconColor { get; }
-    protected abstract string Glyph { get; }
+
+    /// <summary>Name of the item sprite that represents this power-up.</summary>
+    protected abstract string SpriteId { get; }
 
     /// <summary>Signature colour used for this power-up's pickup particles.</summary>
     public Color AccentColor => IconColor;
@@ -67,14 +69,12 @@ public abstract class PowerUp : GameObject
         Vector2 drawPos = Position + new Vector2(0f, MathF.Sin(_pulse * 0.8f) * 3f); // gentle bob
         float ring = Radius + 4f + pulse * 3f;
 
-        // Ground shadow + coloured halo make pickups pop against the floor.
+        // Ground shadow, a coloured halo and a soft ring make the item pop, then
+        // the pixel item sprite itself.
         renderer.FillEllipse(Position + new Vector2(0f, Radius * 0.8f),
             new Vector2(Radius * 0.9f, Radius * 0.35f), ColorUtils.WithAlpha(new Color(0, 0, 0), 0.3f * alpha));
-        renderer.DrawGlow(drawPos, Radius * 2.8f, ColorUtils.WithAlpha(IconColor, (0.3f + 0.25f * pulse) * alpha));
-
-        renderer.DrawCircleOutline(drawPos, ring, 2.5f, ColorUtils.WithAlpha(IconColor, 0.7f * alpha));
-        renderer.FillCircle(drawPos, Radius, ColorUtils.WithAlpha(new Color(20, 25, 35), alpha));
-        renderer.FillCircle(drawPos, Radius - 4f, ColorUtils.WithAlpha(IconColor, alpha));
-        renderer.DrawTextCentered(Glyph, drawPos - new Vector2(0, 1), ColorUtils.WithAlpha(Color.Black, alpha));
+        renderer.DrawGlow(drawPos, Radius * 3.0f, ColorUtils.WithAlpha(IconColor, (0.35f + 0.25f * pulse) * alpha));
+        renderer.DrawCircleOutline(drawPos, ring, 2.5f, ColorUtils.WithAlpha(IconColor, 0.6f * alpha));
+        renderer.DrawSprite(SpriteId, drawPos, 0f, Radius * 2.2f, ColorUtils.WithAlpha(Color.White, alpha));
     }
 }

@@ -217,12 +217,11 @@ public sealed class Player : GameObject
         // Lerp: the sprite tint flashes red after taking damage, then fades back.
         Color tint = ColorUtils.Lerp(Color.White, new Color(255, 80, 80), _hitFlash);
 
-        // Walk animation: a small rotation wobble plus lateral squash & stretch,
-        // both driven by the walk phase and faded out when standing still.
+        // Pixel characters are never rotated; instead pick one of four facing
+        // frames from the aim angle, and animate a vertical bob while moving.
         float moving = MathUtils.Clamp(Velocity.Length / 80f, 0f, 1f);
-        float wobble = MathF.Sin(_walkPhase) * 0.07f * moving;
-        float stretch = 1f + MathF.Sin(_walkPhase * 2f) * 0.06f * moving;
-        renderer.DrawSpriteStretched("player", Position, FacingAngle + wobble, Radius * 3.0f, stretch, tint);
+        float stretch = 1f + MathF.Sin(_walkPhase * 2f) * 0.07f * moving;
+        renderer.DrawSpriteStretched(FacingSprite(FacingAngle), Position, 0f, Radius * 2.7f, stretch, tint);
 
         if (IsShielded)
         {
@@ -230,5 +229,14 @@ public sealed class Player : GameObject
             renderer.DrawGlow(Position, Radius * 2.4f, ColorUtils.WithAlpha(new Color(90, 180, 255), 0.35f * pulse));
             renderer.DrawCircleOutline(Position, Radius + 11f, 3f, ColorUtils.WithAlpha(new Color(120, 200, 255), pulse));
         }
+    }
+
+    /// <summary>Chooses the facing sprite (down/up/left/right) from an aim angle.</summary>
+    private static string FacingSprite(float angle)
+    {
+        float cos = MathF.Cos(angle), sin = MathF.Sin(angle); // +Y points down on screen
+        if (MathF.Abs(cos) >= MathF.Abs(sin))
+            return cos >= 0f ? "player_right" : "player_left";
+        return sin >= 0f ? "player_down" : "player_up";
     }
 }

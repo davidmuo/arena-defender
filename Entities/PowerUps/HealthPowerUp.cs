@@ -10,7 +10,7 @@ public sealed class HealthPowerUp : PowerUp
 
     public override PowerUpKind Kind => PowerUpKind.Health;
     protected override Color IconColor => new(90, 220, 110);
-    protected override string Glyph => "+";
+    protected override string SpriteId => "pu_heal";
 
     public override void Collect(Player player) => player.Heal(Config.GameBalance.HealAmount);
 }

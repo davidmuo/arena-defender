@@ -61,11 +61,10 @@ public sealed class XpGem : GameObject
         float alpha = _life < 2f ? MathUtils.Clamp(_life / 2f, 0f, 1f) : 1f;
         float pulse = 0.75f + 0.25f * MathF.Sin(_spin * 1.7f);
 
-        renderer.DrawGlow(Position, Radius * 2.4f, ColorUtils.WithAlpha(GemColor, 0.35f * alpha * pulse));
-        // The gem itself: a spinning diamond (rotated square) with a bright core.
-        renderer.FillRotatedRect(Position, new Vector2(Radius * 1.25f, Radius * 1.25f),
-            MathF.PI / 4f + _spin * 0.5f, ColorUtils.WithAlpha(GemColor, alpha));
-        renderer.FillRotatedRect(Position, new Vector2(Radius * 0.55f, Radius * 0.55f),
-            MathF.PI / 4f + _spin * 0.5f, ColorUtils.WithAlpha(Color.White, 0.9f * alpha));
+        // Glow beneath a gently bobbing pixel gem.
+        renderer.DrawGlow(Position, Radius * 2.6f, ColorUtils.WithAlpha(GemColor, 0.4f * alpha * pulse));
+        float bob = MathF.Sin(_spin * 1.3f) * 2f;
+        renderer.DrawSprite("gem", Position + new Vector2(0, bob), 0f, Radius * 2.6f,
+            ColorUtils.WithAlpha(Color.White, alpha));
     }
 }

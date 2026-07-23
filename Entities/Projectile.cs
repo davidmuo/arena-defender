@@ -21,9 +21,12 @@ public enum Faction
 public sealed class Projectile : GameObject
 {
     private float _life;
+    private float _spin;
     private readonly Color _color;
     private int _pierceRemaining;
     private HashSet<GameObject>? _struck;   // targets already hit (pierce passes through)
+
+    private string SpriteId => Faction == Faction.Player ? "shuriken" : "energyball";
 
     public float Damage { get; }
     public Faction Faction { get; }
@@ -59,6 +62,7 @@ public sealed class Projectile : GameObject
     {
         // Direction & vectors: position advances along the velocity vector.
         ApplyVelocity(deltaTime);
+        _spin += deltaTime * 16f;
 
         _life -= deltaTime;
         bool offScreen = Position.X < -20 || Position.X > GameBalance.WorldWidth + 20 ||
@@ -69,14 +73,11 @@ public sealed class Projectile : GameObject
 
     public override void Draw(IRenderer renderer)
     {
-        // Soft halo makes shots read as energy bolts on the dark floor.
-        renderer.DrawGlow(Position, Radius * 4.2f, _color * 0.55f);
+        // Faint halo keeps shots readable against the grass.
+        renderer.DrawGlow(Position, Radius * 3.4f, _color * 0.35f);
 
-        // A short motion trail drawn back along the (reversed) velocity vector.
-        Vector2 back = Position - Velocity.Normalized() * (Radius * 3.2f);
-        renderer.DrawLine(back, Position, Radius * 1.4f, _color * 0.5f);
-
-        renderer.FillCircle(Position, Radius, _color);
-        renderer.FillCircle(Position, Radius * 0.5f, Color.White);
+        // Player shuriken spins; enemy energy ball points along its velocity.
+        float rotation = Faction == Faction.Player ? _spin : Velocity.Angle;
+        renderer.DrawSprite(SpriteId, Position, rotation, Radius * 5.2f, Color.White);
     }
 }

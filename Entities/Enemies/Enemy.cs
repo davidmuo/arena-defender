@@ -141,11 +141,11 @@ public abstract class Enemy : GameObject
         Color tint = ColorUtils.Lerp(SpriteTint, new Color(255, 70, 70), _hitFlash);
         float size = Radius * SpriteSizeFactor * (1f + 0.25f * _hitFlash);   // hit "pop"
 
-        // Walk animation: rotation wobble + lateral squash driven by the step phase.
+        // Pixel monsters stay upright (never rotated); a vertical squash driven by
+        // the step phase gives a lively hop as they move.
         float moving = MathUtils.Clamp(Velocity.Length / 60f, 0f, 1f);
-        float wobble = MathF.Sin(_walkPhase) * 0.08f * moving;
-        float stretch = 1f + MathF.Sin(_walkPhase * 2f) * 0.07f * moving;
-        renderer.DrawSpriteStretched(SpriteId, Position, VisualAngle + wobble, size, stretch, tint);
+        float stretch = 1f + MathF.Sin(_walkPhase * 2f) * 0.09f * moving;
+        renderer.DrawSpriteStretched(SpriteId, Position, 0f, size, stretch, tint);
 
         DrawDetail(renderer);
 

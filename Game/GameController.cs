@@ -240,12 +240,12 @@ public sealed class GameController
         switch (_state)
         {
             case GameState.Start:
-                renderer.DrawVignette(new Color(0, 0, 0, 200));
+                renderer.DrawVignette(new Color(0, 0, 0, 150));
                 _startScreen.Draw(renderer);
                 break;
 
             case GameState.Playing:
-                renderer.DrawVignette(new Color(0, 0, 0, 130));
+                renderer.DrawVignette(new Color(0, 0, 0, 60));   // light — keep the grass bright
                 if (_juice.HurtFlash > 0.02f)   // red edge pulse when hurt
                     renderer.DrawVignette(ColorUtils.WithAlpha(new Color(200, 30, 30), 0.55f * _juice.HurtFlash));
 
@@ -293,19 +293,25 @@ public sealed class GameController
     /// </summary>
     private void DrawArena(IRenderer renderer, float intensity)
     {
-        // Multiplicative tints (the tile art is bright, so these darken it).
-        Color calm = new(105, 112, 100);
-        Color danger = new(135, 92, 82);
+        // Multiplicative tint: natural grass by default, warming toward a dry,
+        // reddened field as difficulty (intensity) rises.
+        Color calm = new(255, 255, 255);
+        Color danger = new(255, 196, 168);
         Color tint = ColorUtils.Lerp(calm, danger, intensity);
 
+        // A very subtle per-tile checker gives the field a mown-lawn variation.
         for (int y = 0; y < _height; y += FloorTileSize)
             for (int x = 0; x < _width; x += FloorTileSize)
+            {
+                bool lighter = ((x / FloorTileSize) + (y / FloorTileSize)) % 2 == 0;
+                Color cell = lighter ? tint : ColorUtils.Lerp(tint, new Color(120, 120, 120), 0.10f);
                 renderer.DrawSprite("floor",
                     new Vector2(x + FloorTileSize / 2f, y + FloorTileSize / 2f),
-                    0f, FloorTileSize, tint);
+                    0f, FloorTileSize, cell);
+            }
 
-        // Arena border walls.
-        var wall = new Color(24, 27, 22);
+        // Arena border walls (dark wood).
+        var wall = new Color(58, 42, 30);
         const float border = 8f;
         renderer.FillRectangle(Vector2.Zero, new Vector2(_width, border), wall);
         renderer.FillRectangle(new Vector2(0, _height - border), new Vector2(_width, border), wall);

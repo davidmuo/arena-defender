@@ -5,7 +5,7 @@ using Color = Microsoft.Xna.Framework.Color;
 namespace ArenaDefender.UI;
 
 /// <summary>
-/// The title screen: the game name and a short roster on a framed neon panel, with
+/// The title screen: the game name and a short roster on a framed wooden panel, with
 /// a Start button. Returns true from <see cref="Update"/> when the player begins.
 /// </summary>
 public sealed class StartScreen
@@ -37,19 +37,19 @@ public sealed class StartScreen
         float cx = _width / 2f;
         float top = _panelPos.Y;
 
-        renderer.DrawGlow(new Vector2(cx, top + 130), 320f, ColorUtils.WithAlpha(new Color(80, 170, 255), 0.22f));
+        renderer.DrawGlow(new Vector2(cx, top + 130), 320f, ColorUtils.WithAlpha(new Color(120, 200, 90), 0.25f));
         renderer.DrawPanel(_panelPos, _panelSize, Color.White);
 
-        renderer.DrawTextCentered("ARENA", new Vector2(cx, top + 78), new Color(120, 224, 240), FontSize.Title);
-        renderer.DrawTextCentered("DEFENDER", new Vector2(cx, top + 150), Color.White, FontSize.Title);
+        renderer.DrawTextCentered("ARENA", new Vector2(cx, top + 78), new Color(74, 128, 58), FontSize.Title);
+        renderer.DrawTextCentered("DEFENDER", new Vector2(cx, top + 150), new Color(60, 52, 74), FontSize.Title);
         renderer.DrawTextCentered("Survive the endless waves. Defeat enemies. Grab power-ups.",
-            new Vector2(cx, top + 232), new Color(190, 205, 220));
+            new Vector2(cx, top + 232), new Color(96, 82, 70));
 
         _startButton.Draw(renderer);
 
         float alpha = 0.5f + 0.5f * (0.5f + 0.5f * MathF.Sin(_pulse * 3f));
         renderer.DrawTextCentered("Press ENTER or click START",
-            new Vector2(cx, top + 428), ColorUtils.WithAlpha(new Color(200, 214, 226), alpha));
+            new Vector2(cx, top + 428), ColorUtils.WithAlpha(new Color(110, 92, 78), alpha));
 
         DrawRoster(renderer, cx, top + 500);
     }
@@ -67,14 +67,14 @@ public sealed class StartScreen
 
         const float spacing = 168f;
         float startX = cx - spacing * (roster.Length - 1) / 2f;
-        float wobble = MathF.Sin(_pulse * 2f) * 0.08f;
 
         for (int i = 0; i < roster.Length; i++)
         {
-            var slot = new Vector2(startX + i * spacing, y);
-            renderer.FillEllipse(slot + new Vector2(0, 20f), new Vector2(22f, 7f), new Color(0, 0, 0, 70));
-            renderer.DrawSprite(roster[i].sprite, slot, -MathF.PI / 2f + wobble, roster[i].size, Color.White);
-            renderer.DrawTextCentered(roster[i].name, slot + new Vector2(0, 44f), new Color(180, 195, 210));
+            float bob = MathF.Sin(_pulse * 2.4f + i * 0.7f) * 4f;   // gentle idle hop, offset per slot
+            var slot = new Vector2(startX + i * spacing, y + bob);
+            renderer.FillEllipse(new Vector2(slot.X, y + 20f), new Vector2(22f, 7f), new Color(0, 0, 0, 70));
+            renderer.DrawSprite(roster[i].sprite, slot, 0f, roster[i].size, Color.White);
+            renderer.DrawTextCentered(roster[i].name, new Vector2(slot.X, y + 44f), new Color(96, 82, 70));
         }
     }
 }

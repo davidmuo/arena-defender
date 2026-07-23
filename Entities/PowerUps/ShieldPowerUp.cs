@@ -10,7 +10,7 @@ public sealed class ShieldPowerUp : PowerUp
 
     public override PowerUpKind Kind => PowerUpKind.Shield;
     protected override Color IconColor => new(150, 170, 255);
-    protected override string Glyph => "O";
+    protected override string SpriteId => "pu_shield";
 
     public override void Collect(Player player) => player.GrantShield();
 }

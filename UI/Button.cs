@@ -5,7 +5,7 @@ using Color = Microsoft.Xna.Framework.Color;
 namespace ArenaDefender.UI;
 
 /// <summary>
-/// A clickable UI button rendered on a nine-slice neon panel. Hover state (and a
+/// A clickable UI button rendered on a nine-slice wooden panel. Hover state (and a
 /// small "pop" scale plus a selection arrow) is animated with Lerp — a UI use of
 /// linear interpolation.
 /// </summary>
@@ -43,11 +43,11 @@ public sealed class Button
         Vector2 size = _size * pop;
         Vector2 topLeft = _center - size * 0.5f;
 
-        // Panel brightens from dim to full on hover (tint multiplies the sprite).
-        Color panelTint = ColorUtils.Lerp(new Color(150, 168, 190), Color.White, _hover);
+        // Panel brightens slightly on hover; dark text reads on the cream frame.
+        Color panelTint = ColorUtils.Lerp(new Color(214, 208, 196), Color.White, _hover);
         renderer.DrawPanel(topLeft, size, panelTint);
 
-        Color textColor = ColorUtils.Lerp(new Color(205, 224, 236), Color.White, _hover);
+        Color textColor = ColorUtils.Lerp(new Color(70, 58, 48), new Color(150, 96, 28), _hover);
         renderer.DrawTextCentered(_label, _center + new Vector2(0, -1), textColor);
 
         // A selection arrow slides in from the left edge when hovered.

@@ -10,7 +10,7 @@ public sealed class SpeedPowerUp : PowerUp
 
     public override PowerUpKind Kind => PowerUpKind.Speed;
     protected override Color IconColor => new(120, 210, 255);
-    protected override string Glyph => "S";
+    protected override string SpriteId => "pu_speed";
 
     public override void Collect(Player player) => player.GrantSpeedBoost();
 }

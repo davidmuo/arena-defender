@@ -10,17 +10,19 @@ using Color = Microsoft.Xna.Framework.Color;
 namespace ArenaDefender.UI;
 
 /// <summary>
-/// Draws the in-game heads-up display on framed neon panels: an animated health
+/// Draws the in-game heads-up display on framed wooden panels: an animated health
 /// bar with heart-icon lives, score/kills, a survival timer with difficulty meter,
 /// an XP bar, active power-up pills, and an icon-based controls hint. The health
 /// bar, score and XP all ease toward their true values with Lerp.
 /// </summary>
 public sealed class Hud
 {
-    private static readonly Color Accent = new(95, 214, 236);
-    private static readonly Color TextColor = new(216, 230, 240);
-    private static readonly Color Dim = new(150, 165, 185);
-    private static readonly Color PanelBg = new(235, 245, 255);   // tint for panels
+    // Dark "ink" text reads on the cream panel; the panel is drawn at full colour.
+    private static readonly Color Ink = new(56, 46, 40);
+    private static readonly Color TextColor = Ink;
+    private static readonly Color Dim = new(120, 104, 96);
+    private static readonly Color Accent = new(150, 110, 60);
+    private static readonly Color PanelBg = Color.White;
 
     private float _displayedHealth;
     private float _displayedScore;
@@ -92,7 +94,7 @@ public sealed class Hud
         renderer.DrawPanel(origin, panel, PanelBg);
 
         DrawRightText(renderer, $"SCORE {(int)_displayedScore}",
-            origin.X + panel.X - 22, origin.Y + 22, new Color(255, 210, 110));
+            origin.X + panel.X - 22, origin.Y + 22, new Color(150, 100, 30));
         DrawRightText(renderer, $"KILLS {score.EnemiesDefeated}",
             origin.X + panel.X - 22, origin.Y + 56, TextColor);
     }
@@ -105,7 +107,7 @@ public sealed class Hud
 
         int totalSeconds = (int)difficulty.Elapsed;
         string time = $"{totalSeconds / 60:00}:{totalSeconds % 60:00}";
-        renderer.DrawTextCentered(time, new Vector2(renderer.ScreenWidth / 2f, origin.Y + 26), Color.White);
+        renderer.DrawTextCentered(time, new Vector2(renderer.ScreenWidth / 2f, origin.Y + 26), Ink);
 
         var meter = new Vector2(origin.X + 24, origin.Y + 50);
         var meterSize = new Vector2(panel.X - 48, 8);
@@ -120,7 +122,7 @@ public sealed class Hud
         var origin = new Vector2(renderer.ScreenWidth / 2f - panel.X / 2f, renderer.ScreenHeight - 52);
         renderer.DrawPanel(origin, panel, PanelBg);
 
-        renderer.DrawText($"LV {levels.Level}", origin + new Vector2(18, 9), new Color(170, 240, 160));
+        renderer.DrawText($"LV {levels.Level}", origin + new Vector2(18, 9), new Color(70, 130, 55));
 
         var bar = new Vector2(origin.X + 92, origin.Y + 13);
         var barSize = new Vector2(panel.X - 116, 14);
@@ -146,7 +148,7 @@ public sealed class Hud
             renderer.DrawPanel(slot, size, new Color(210, 230, 245));
             renderer.FillRectangle(slot + new Vector2(10, 21), new Vector2((size.X - 20) * fraction, 4),
                 new Color(120, 200, 240));
-            renderer.DrawText($"{Label(effect.Key)}  {effect.Value:0.0}s", slot + new Vector2(12, 5), Color.White);
+            renderer.DrawText($"{Label(effect.Key)}  {effect.Value:0.0}s", slot + new Vector2(12, 5), Ink);
             index++;
         }
     }

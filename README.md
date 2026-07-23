@@ -243,10 +243,11 @@ every public type. Logic is covered by an xUnit suite of 81 tests (`dotnet test`
 ## Asset credits
 
 All external assets are licensed **Creative Commons CC0** (public domain):
-- Character/enemy sprites: **[Kenney](https://kenney.nl)** *Top-down Shooter* pack
-- Sound effects: **Kenney** *Sci-fi Sounds*, *Impact Sounds*, *Digital Audio*, *Interface Sounds*
-- UI kit — pixel font, panel frame, heart & input icons: **Ninja Adventure Asset Pack**
-  by *Pixel-Boy & AAA* (CC0). The neon panel is a recolour of the pack's dialog frame.
+- Pixel art — ninja hero, monster enemies (slime, bat, spirit, bear), shuriken/energy
+  projectiles, gems, potions, grass tile, UI panel, hearts, input icons and the pixel
+  font: **Ninja Adventure Asset Pack** by *Pixel-Boy & AAA*.
+- Sound effects: **[Kenney](https://kenney.nl)** *Sci-fi Sounds*, *Impact Sounds*,
+  *Digital Audio*, *Interface Sounds*.
 
-Everything else — glows, particles, vignette, crosshair, barrels, XP gems, the HUD/menu
-layout, and the entire music track — is generated procedurally in code.
+Everything else — glows, particles, vignette, crosshair, barrels, the HUD/menu layout,
+and the entire music track — is generated procedurally in code.

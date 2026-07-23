@@ -10,7 +10,7 @@ public sealed class DamagePowerUp : PowerUp
 
     public override PowerUpKind Kind => PowerUpKind.Damage;
     protected override Color IconColor => new(255, 120, 120);
-    protected override string Glyph => "D";
+    protected override string SpriteId => "pu_damage";
 
     public override void Collect(Player player) => player.GrantDamageBoost();
 }

@@ -10,7 +10,7 @@ public sealed class RapidFirePowerUp : PowerUp
 
     public override PowerUpKind Kind => PowerUpKind.RapidFire;
     protected override Color IconColor => new(255, 210, 90);
-    protected override string Glyph => "R";
+    protected override string SpriteId => "pu_rapid";
 
     public override void Collect(Player player) => player.GrantRapidFire();
 }

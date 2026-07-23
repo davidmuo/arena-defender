@@ -31,23 +31,23 @@ public sealed class GameOverScreen
         float cx = _width / 2f;
         float top = _panelPos.Y;
 
-        renderer.DrawGlow(new Vector2(cx, top + 90), 300f, ColorUtils.WithAlpha(new Color(220, 60, 60), 0.22f));
+        renderer.DrawGlow(new Vector2(cx, top + 90), 300f, ColorUtils.WithAlpha(new Color(220, 90, 70), 0.22f));
         renderer.DrawPanel(_panelPos, _panelSize, Color.White);
 
-        renderer.DrawTextCentered("GAME OVER", new Vector2(cx, top + 82), new Color(236, 92, 82), FontSize.Title);
+        renderer.DrawTextCentered("GAME OVER", new Vector2(cx, top + 82), new Color(198, 66, 54), FontSize.Title);
 
         int seconds = (int)survivalSeconds;
         string time = $"{seconds / 60:00}:{seconds % 60:00}";
 
         renderer.DrawTextCentered($"Final Score   {score.Score}",
-            new Vector2(cx, top + 168), Color.White);
+            new Vector2(cx, top + 168), new Color(56, 46, 40));
         renderer.DrawTextCentered($"Enemies Defeated  {score.EnemiesDefeated}      Survived  {time}",
-            new Vector2(cx, top + 210), new Color(190, 205, 220));
+            new Vector2(cx, top + 210), new Color(96, 82, 70));
         renderer.DrawTextCentered($"Best Score   {bestScore}",
-            new Vector2(cx, top + 254), new Color(255, 214, 120));
+            new Vector2(cx, top + 254), new Color(150, 100, 30));
 
         _restartButton.Draw(renderer);
         renderer.DrawTextCentered("Press ENTER or click PLAY AGAIN",
-            new Vector2(cx, top + 402), new Color(180, 195, 210));
+            new Vector2(cx, top + 402), new Color(110, 92, 78));
     }
 }

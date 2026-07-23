@@ -7,7 +7,7 @@ namespace ArenaDefender.UI;
 
 /// <summary>
 /// The level-up interruption: play pauses and three upgrade cards are offered on
-/// framed neon panels. Hover highlight, a "pop" scale and a selection arrow all
+/// framed wooden panels. Hover highlight, a "pop" scale and a selection arrow all
 /// animate with Lerp; clicking a card returns the chosen upgrade.
 /// </summary>
 public sealed class UpgradeScreen
@@ -82,15 +82,15 @@ public sealed class UpgradeScreen
         var size = new Vector2(CardWidth, CardHeight) * (1f + 0.05f * hover);
         Vector2 topLeft = center - size * 0.5f;
 
-        Color tint = ColorUtils.Lerp(new Color(150, 168, 190), Color.White, hover);
+        Color tint = ColorUtils.Lerp(new Color(214, 208, 196), Color.White, hover);
         renderer.DrawPanel(topLeft, size, ColorUtils.WithAlpha(tint, _appear));
 
         renderer.DrawTextCentered(upgrade.Name, center - new Vector2(0f, 62f),
-            ColorUtils.WithAlpha(new Color(255, 214, 120), _appear));
+            ColorUtils.WithAlpha(new Color(150, 96, 28), _appear));
         DrawWrapped(renderer, upgrade.Description, center - new Vector2(0, 6f), CardWidth - 46f,
-            ColorUtils.WithAlpha(Color.White, _appear));
+            ColorUtils.WithAlpha(new Color(60, 50, 42), _appear));
         renderer.DrawTextCentered("CLICK TO SELECT", center + new Vector2(0f, 76f),
-            ColorUtils.WithAlpha(new Color(150, 165, 185), _appear * (0.5f + 0.5f * hover)), FontSize.Normal, 0.85f);
+            ColorUtils.WithAlpha(new Color(120, 104, 92), _appear * (0.5f + 0.5f * hover)), FontSize.Normal, 0.85f);
 
         if (hover > 0.05f)
             renderer.DrawSprite("arrow", new Vector2(topLeft.X - MathUtils.Lerp(16f, 6f, hover), center.Y - 62f),
