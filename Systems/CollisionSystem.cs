@@ -24,9 +24,21 @@ public sealed class CollisionSystem
     private readonly LevelSystem _levels;
     private readonly Random _rng;
     private readonly IGameFeedback _feedback;
+    private readonly UltimateSystem? _ultimate;
 
+    /// <summary>Creates the collision system over the systems it reports outcomes to.</summary>
+    /// <param name="score">Score tracker credited for kills and pickups.</param>
+    /// <param name="powerUps">Factory used to roll and create enemy drops.</param>
+    /// <param name="levels">Level system credited with collected XP.</param>
+    /// <param name="rng">Random source for drop rolls and critical hits.</param>
+    /// <param name="feedback">Presentation hook notified of hits, kills and pickups.</param>
+    /// <param name="ultimate">
+    /// Optional ultimate meter charged by kills. When null, kills simply award no charge,
+    /// which keeps the system constructible in tests that do not care about the ultimate.
+    /// </param>
+    /// <exception cref="ArgumentNullException">Thrown when a required argument is null.</exception>
     public CollisionSystem(ScoreTracker score, IPowerUpFactory powerUps, LevelSystem levels,
-                           Random rng, IGameFeedback feedback)
+                           Random rng, IGameFeedback feedback, UltimateSystem? ultimate = null)
     {
         ArgumentNullException.ThrowIfNull(score);
         ArgumentNullException.ThrowIfNull(powerUps);
@@ -38,13 +50,21 @@ public sealed class CollisionSystem
         _levels = levels;
         _rng = rng;
         _feedback = feedback;
+        _ultimate = ultimate;
     }
 
+    /// <summary>
+    /// Resolves every collision pair for the frame: player against enemies, player
+    /// projectiles against enemies and barrels, enemy projectiles against the player,
+    /// and the player against power-ups and XP gems.
+    /// </summary>
+    /// <param name="world">The world whose entities are tested.</param>
     public void Resolve(World world)
     {
         ResolvePlayerVsEnemies(world);
         ResolveProjectilesVsBarrels(world);
         ResolveProjectilesVsEnemies(world);
+        ResolveBladesVsEnemies(world);
         ResolveEnemyProjectilesVsPlayer(world);
         ResolvePlayerVsPowerUps(world);
         ResolvePlayerVsGems(world);
@@ -90,6 +110,34 @@ public sealed class CollisionSystem
                     KillEnemy(world, enemy);
 
                 if (!projectile.IsAlive) break;   // pierce charges exhausted
+            }
+        }
+    }
+
+    /// <summary>
+    /// Blades orbiting the player during the ultimate slice any enemy they sweep
+    /// through. Each blade holds a short per-enemy cooldown, so a sweep lands one hit
+    /// instead of damaging every frame the two overlap.
+    /// </summary>
+    private void ResolveBladesVsEnemies(World world)
+    {
+        if (world.Blades.Count == 0) return;
+
+        foreach (OrbitingBlade blade in world.Blades)
+        {
+            if (!blade.IsAlive) continue;
+
+            foreach (Enemy enemy in world.Enemies)
+            {
+                if (!enemy.IsAlive) continue;
+                if (!Collision.Overlaps(blade, enemy)) continue;
+                if (!blade.TryStrike(enemy)) continue;      // still on cooldown for this enemy
+
+                bool destroyed = enemy.TakeDamage(blade.Damage);
+                Vector2 outward = (enemy.Position - world.Player.Position).Normalized();
+                _feedback.OnEnemyHit(enemy.Position, outward, blade.Damage, enemy.AccentColor, false);
+                if (destroyed)
+                    KillEnemy(world, enemy);
             }
         }
     }
@@ -142,10 +190,13 @@ public sealed class CollisionSystem
         }
     }
 
-    /// <summary>Shared kill pipeline: score, feedback, XP gems, and a power-up roll.</summary>
+    /// <summary>
+    /// Shared kill pipeline: score, ultimate charge, feedback, XP gems and a power-up roll.
+    /// </summary>
     private void KillEnemy(World world, Enemy enemy)
     {
         _score.RegisterKill(enemy.ScoreValue);
+        _ultimate?.RegisterKill();
         _feedback.OnEnemyKilled(enemy);
 
         for (int i = 0; i < enemy.XpValue; i++)

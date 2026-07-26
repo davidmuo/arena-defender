@@ -35,6 +35,10 @@ public sealed class TurretEnemy : Enemy
     private float _strafeSign = 1f;
     private readonly List<Projectile> _pendingShots = new();
 
+    /// <summary>Creates a turret at the given spawn position.</summary>
+    /// <param name="position">Spawn position in world space.</param>
+    /// <param name="target">The player this enemy pursues.</param>
+    /// <param name="healthScale">Difficulty multiplier applied to its base health.</param>
     public TurretEnemy(Vector2 position, Player target, float healthScale)
         : base(EnemyType.Turret, position, radius: 18f, target,
                maxHealth: 80f * healthScale, contactDamage: 10f, scoreValue: 180, xpValue: 2,
@@ -43,10 +47,18 @@ public sealed class TurretEnemy : Enemy
         _facingAngle = DirectionToTarget().Angle;
     }
 
+    /// <inheritdoc />
     protected override string SpriteId => "turret";
 
+    /// <inheritdoc />
     protected override float VisualAngle => _facingAngle;   // faces its aim, not its motion
 
+    /// <summary>
+    /// Holds a preferred stand-off distance, rotates toward the player using the sign
+    /// of the cross product, and fires only when the dot product places the player
+    /// inside its field-of-view cone.
+    /// </summary>
+    /// <param name="deltaTime">Elapsed seconds since the previous frame.</param>
     protected override void UpdateBehaviour(float deltaTime)
     {
         _fireCooldown = MathF.Max(0f, _fireCooldown - deltaTime);
@@ -85,6 +97,7 @@ public sealed class TurretEnemy : Enemy
         }
     }
 
+    /// <inheritdoc />
     public override IEnumerable<Projectile> DrainPendingShots()
     {
         if (_pendingShots.Count == 0) return System.Array.Empty<Projectile>();
@@ -93,6 +106,7 @@ public sealed class TurretEnemy : Enemy
         return shots;
     }
 
+    /// <inheritdoc />
     protected override void DrawUnder(IRenderer renderer)
     {
         Vector2 facing = Vector2.FromAngle(_facingAngle);

@@ -11,6 +11,10 @@ public sealed class ChaserEnemy : Enemy
 {
     private const float MoveSpeed = 138f;
 
+    /// <summary>Creates a chaser at the given spawn position.</summary>
+    /// <param name="position">Spawn position in world space.</param>
+    /// <param name="target">The player this enemy pursues.</param>
+    /// <param name="healthScale">Difficulty multiplier applied to its base health.</param>
     public ChaserEnemy(Vector2 position, Player target, float healthScale)
         : base(EnemyType.Chaser, position, radius: 16f, target,
                maxHealth: 50f * healthScale, contactDamage: 12f, scoreValue: 100, xpValue: 1,
@@ -18,8 +22,11 @@ public sealed class ChaserEnemy : Enemy
     {
     }
 
+    /// <inheritdoc />
     protected override string SpriteId => "chaser";
 
+    /// <summary>Steers straight at the player at a constant speed (direction vector × speed).</summary>
+    /// <param name="deltaTime">Elapsed seconds since the previous frame.</param>
     protected override void UpdateBehaviour(float deltaTime)
     {
         Velocity = DirectionToTarget() * MoveSpeed;

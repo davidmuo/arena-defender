@@ -13,10 +13,14 @@ namespace ArenaDefender.Systems;
 /// </summary>
 public sealed class DifficultyDirector
 {
+    /// <summary>Seconds survived in the current run; the input to every difficulty curve.</summary>
     public float Elapsed { get; private set; }
 
+    /// <summary>Advances the survival clock.</summary>
+    /// <param name="deltaTime">Elapsed seconds since the previous frame.</param>
     public void Update(float deltaTime) => Elapsed += deltaTime;
 
+    /// <summary>Resets the survival clock for a new run.</summary>
     public void Reset() => Elapsed = 0f;
 
     /// <summary>Seconds between spawns, Lerped from the starting cadence down to the minimum.</summary>

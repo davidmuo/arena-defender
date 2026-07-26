@@ -9,23 +9,48 @@ namespace ArenaDefender.Core;
 /// </summary>
 public readonly struct Vector2 : IEquatable<Vector2>
 {
+    /// <summary>Horizontal component.</summary>
     public float X { get; }
+
+    /// <summary>Vertical component. Screen space, so +Y points down.</summary>
     public float Y { get; }
 
+    /// <summary>Creates a vector from its two components.</summary>
+    /// <param name="x">Horizontal component.</param>
+    /// <param name="y">Vertical component.</param>
     public Vector2(float x, float y)
     {
         X = x;
         Y = y;
     }
 
+    /// <summary>The zero vector (0, 0).</summary>
     public static Vector2 Zero => new(0f, 0f);
 
     // ---- Algebra: vector arithmetic operators --------------------------------
+
+    /// <summary>Component-wise addition.</summary>
+    /// <param name="a">Left operand.</param><param name="b">Right operand.</param>
     public static Vector2 operator +(Vector2 a, Vector2 b) => new(a.X + b.X, a.Y + b.Y);
+
+    /// <summary>Component-wise subtraction; <c>b - a</c> gives the vector from a to b.</summary>
+    /// <param name="a">Left operand.</param><param name="b">Right operand.</param>
     public static Vector2 operator -(Vector2 a, Vector2 b) => new(a.X - b.X, a.Y - b.Y);
+
+    /// <summary>Negation — a vector of the same length pointing the opposite way.</summary>
+    /// <param name="a">Vector to negate.</param>
     public static Vector2 operator -(Vector2 a) => new(-a.X, -a.Y);
+
+    /// <summary>Scales a vector by a scalar (used as <c>direction * speed</c>).</summary>
+    /// <param name="a">Vector to scale.</param><param name="s">Scalar factor.</param>
     public static Vector2 operator *(Vector2 a, float s) => new(a.X * s, a.Y * s);
+
+    /// <summary>Scales a vector by a scalar, with the scalar written first.</summary>
+    /// <param name="s">Scalar factor.</param><param name="a">Vector to scale.</param>
     public static Vector2 operator *(float s, Vector2 a) => new(a.X * s, a.Y * s);
+
+    /// <summary>Divides a vector by a scalar.</summary>
+    /// <param name="a">Vector to divide.</param><param name="s">Non-zero divisor.</param>
     public static Vector2 operator /(Vector2 a, float s) => new(a.X / s, a.Y / s);
 
     /// <summary>Euclidean length of the vector: sqrt(x^2 + y^2).</summary>
@@ -99,8 +124,17 @@ public readonly struct Vector2 : IEquatable<Vector2>
         return new Vector2(X * cos - Y * sin, X * sin + Y * cos);
     }
 
+    /// <summary>Value equality against another vector (exact component comparison).</summary>
+    /// <param name="other">Vector to compare with.</param>
     public bool Equals(Vector2 other) => X.Equals(other.X) && Y.Equals(other.Y);
+
+    /// <summary>Value equality against any object.</summary>
+    /// <param name="obj">Object to compare with.</param>
     public override bool Equals(object? obj) => obj is Vector2 v && Equals(v);
+
+    /// <summary>Hash code consistent with <see cref="Equals(Vector2)"/>.</summary>
     public override int GetHashCode() => HashCode.Combine(X, Y);
+
+    /// <summary>Readable "(x, y)" form, used in test failure messages and logs.</summary>
     public override string ToString() => $"({X:0.##}, {Y:0.##})";
 }

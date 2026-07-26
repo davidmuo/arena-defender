@@ -19,6 +19,10 @@ public sealed class DasherEnemy : Enemy
     private float _timer;
     private bool _dashing;
 
+    /// <summary>Creates a dasher at the given spawn position.</summary>
+    /// <param name="position">Spawn position in world space.</param>
+    /// <param name="target">The player this enemy pursues.</param>
+    /// <param name="healthScale">Difficulty multiplier applied to its base health.</param>
     public DasherEnemy(Vector2 position, Player target, float healthScale)
         : base(EnemyType.Dasher, position, radius: 12f, target,
                maxHealth: 26f * healthScale, contactDamage: 8f, scoreValue: 130, xpValue: 1,
@@ -26,10 +30,14 @@ public sealed class DasherEnemy : Enemy
     {
     }
 
+    /// <inheritdoc />
     protected override string SpriteId => "dasher";
 
+    /// <inheritdoc />
     protected override Color SpriteTint => new(255, 230, 130);   // warm yellow = "fast"
 
+    /// <summary>Cycles between a slow approach and a timed burst of speed toward the player.</summary>
+    /// <param name="deltaTime">Elapsed seconds since the previous frame.</param>
     protected override void UpdateBehaviour(float deltaTime)
     {
         _timer += deltaTime;
@@ -48,6 +56,7 @@ public sealed class DasherEnemy : Enemy
         Velocity = DirectionToTarget() * speed;
     }
 
+    /// <inheritdoc />
     protected override void DrawUnder(IRenderer renderer)
     {
         // A yellow glow flares beneath the sprite to telegraph an active dash.

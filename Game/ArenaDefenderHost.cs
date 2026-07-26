@@ -27,6 +27,7 @@ public sealed class ArenaDefenderHost : Microsoft.Xna.Framework.Game
     private KeyboardState _prevKeyboard;
     private MouseState _prevMouse;
 
+    /// <summary>Configures the graphics device, window and content root for the game.</summary>
     public ArenaDefenderHost()
     {
         _graphics = new GraphicsDeviceManager(this)
@@ -40,6 +41,7 @@ public sealed class ArenaDefenderHost : Microsoft.Xna.Framework.Game
         Window.AllowUserResizing = false;
     }
 
+    /// <inheritdoc />
     protected override void LoadContent()
     {
         try
@@ -73,6 +75,7 @@ public sealed class ArenaDefenderHost : Microsoft.Xna.Framework.Game
         }
     }
 
+    /// <inheritdoc />
     protected override void UnloadContent()
     {
         _music?.Stop();
@@ -80,6 +83,7 @@ public sealed class ArenaDefenderHost : Microsoft.Xna.Framework.Game
         base.UnloadContent();
     }
 
+    /// <inheritdoc />
     protected override void Update(GameTime gameTime)
     {
         KeyboardState keyboard = Keyboard.GetState();
@@ -110,18 +114,19 @@ public sealed class ArenaDefenderHost : Microsoft.Xna.Framework.Game
 
         Vector2 aim = new(mouse.X, mouse.Y);
 
-        bool fireHeld = mouse.LeftButton == ButtonState.Pressed || keyboard.IsKeyDown(Keys.Space);
-
-        // Edge detection so a single key press isn't read as many.
+        // Edge detection so a single key press isn't read as many. The weapon fires by
+        // itself, so Space triggers the charged ultimate during play (and still confirms
+        // on the menus, where no ultimate exists).
+        bool spacePressed = keyboard.IsKeyDown(Keys.Space) && _prevKeyboard.IsKeyUp(Keys.Space);
         bool confirmPressed =
-            (keyboard.IsKeyDown(Keys.Enter) && _prevKeyboard.IsKeyUp(Keys.Enter)) ||
-            (keyboard.IsKeyDown(Keys.Space) && _prevKeyboard.IsKeyUp(Keys.Space));
+            (keyboard.IsKeyDown(Keys.Enter) && _prevKeyboard.IsKeyUp(Keys.Enter)) || spacePressed;
         bool clickPressed =
             mouse.LeftButton == ButtonState.Pressed && _prevMouse.LeftButton == ButtonState.Released;
 
-        return new InputState(move, aim, fireHeld, confirmPressed, clickPressed);
+        return new InputState(move, aim, spacePressed, confirmPressed, clickPressed);
     }
 
+    /// <inheritdoc />
     protected override void Draw(GameTime gameTime)
     {
         GraphicsDevice.Clear(new Color(16, 18, 26));

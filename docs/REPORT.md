@@ -16,9 +16,15 @@ survival time.
 
 This report documents the system architecture, the mathematics used in gameplay, the
 object-oriented design and SOLID principles applied, the exception-handling strategy,
-the automated testing approach, and the development process. It serves as both the
-**Application Design Document** (sections 2–6, including the design-decision justifications
-in §5.1) and the **Testing Strategy** (section 7).
+the automated testing approach, and the development process.
+
+> **The two required documents are also published separately, and those are the
+> submission links:**
+> - **Application Design Document** → [`ARCHITECTURE.md`](ARCHITECTURE.md) (sections 2–6 below, plus the design-decision justifications in §5.1)
+> - **Testing Strategy** → [`TESTING.md`](TESTING.md) (section 7 below, expanded)
+>
+> This file is the combined version of the two, kept for readers who want everything in
+> one place. All deliverable links are collected in [`SUBMISSION.md`](SUBMISSION.md).
 
 ### Build, run and test
 
@@ -39,7 +45,8 @@ dotnet test                  # runs the full unit-test suite
 | --- | --- |
 | Move | **W A S D** or **Arrow keys** |
 | Aim | **Mouse** |
-| Shoot | **Left mouse** or **Space** (hold to auto-fire) |
+| Shoot | *Automatic* — the weapon fires continuously toward the aim |
+| Ultimate (orbiting blades) | **Space**, once the POWER bar is full |
 | Choose upgrade | **Click** a card |
 | Start / Restart | **Enter** or click the button |
 | Quit | **Esc** |
@@ -101,7 +108,7 @@ graph TD
 | `UI/` | `Hud`, `StartScreen`, `GameOverScreen`, `UpgradeScreen`, `Button` |
 | `Game/` | `World`, `GameController`, `GameState`, `ArenaDefenderHost` |
 | `UnitTests/` | xUnit test project |
-| `docs/` | This report |
+| `docs/` | `ARCHITECTURE.md`, `TESTING.md`, `SUBMISSION.md` and this combined report |
 
 ### Game state machine
 
@@ -277,8 +284,10 @@ Lerp appears in far more than the required three places:
 | **Dependency Inversion** | Gameplay depends on abstractions: systems take `IEnemyFactory`/`IPowerUpFactory`, feedback flows through `IGameFeedback`, and all drawing/audio go through `IRenderer`/`ISoundPlayer`. Concrete framework classes are injected by the host. |
 
 Other practices: an immutable `Vector2` value type; composition (`Player` *has-a*
-`Weapon` and a `PlayerStats`); a single `GameBalance` configuration file; and thorough
-XML-documentation comments on every public type.
+`Weapon` and a `PlayerStats`); a single `GameBalance` configuration file; and
+XML-documentation comments on **every** public type and member — the game project sets
+`<GenerateDocumentationFile>true</GenerateDocumentationFile>`, so the compiler reports any
+undocumented public member as a warning and the build is warning-free.
 
 ### 5.1 Design decisions — data structures and patterns justified
 
@@ -368,10 +377,10 @@ Beyond the happy path, the suite deliberately exercises boundary and failure con
 
 ### Results
 
-All **81** test cases pass:
+All **99** test cases pass:
 
 ```
-Passed!  - Failed: 0, Passed: 81, Skipped: 0, Total: 81
+Passed!  - Failed: 0, Passed: 99, Skipped: 0, Total: 99
 ```
 
 Run them with `dotnet test` from the repository root.

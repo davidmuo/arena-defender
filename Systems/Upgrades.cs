@@ -11,11 +11,20 @@ namespace ArenaDefender.Systems;
 /// </summary>
 public sealed class UpgradeDefinition
 {
+    /// <summary>Short display name shown on the upgrade card.</summary>
     public string Name { get; }
+    /// <summary>One-line explanation of the effect, shown under the name.</summary>
     public string Description { get; }
+    /// <summary>Predicate deciding whether this upgrade may still be offered (false once capped).</summary>
     public Func<Player, bool> IsAvailable { get; }
+    /// <summary>Action that applies this upgrade's effect to the player.</summary>
     public Action<Player> Apply { get; }
 
+    /// <summary>Creates an upgrade definition.</summary>
+    /// <param name="name">Display name.</param>
+    /// <param name="description">One-line description of the effect.</param>
+    /// <param name="isAvailable">Predicate returning false once the upgrade is capped.</param>
+    /// <param name="apply">Action applying the effect to the player.</param>
     public UpgradeDefinition(string name, string description,
                              Func<Player, bool> isAvailable, Action<Player> apply)
     {

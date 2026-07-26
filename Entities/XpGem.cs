@@ -20,6 +20,10 @@ public sealed class XpGem : GameObject
     private float _life = GameBalance.XpGemLifetime;
     private float _spin;
 
+    /// <summary>Creates a gem that scatters from the drop point before homing to the player.</summary>
+    /// <param name="position">Where the enemy died.</param>
+    /// <param name="player">Player the gem homes toward inside the magnet radius.</param>
+    /// <param name="rng">Random source for the scatter angle, speed and spin.</param>
     public XpGem(Vector2 position, Player player, Random rng)
         : base(position, GameBalance.XpGemRadius)
     {
@@ -30,6 +34,7 @@ public sealed class XpGem : GameObject
         _spin = (float)rng.NextDouble() * MathF.Tau;
     }
 
+    /// <inheritdoc />
     public override void Update(float deltaTime)
     {
         _spin += deltaTime * 4f;
@@ -56,6 +61,7 @@ public sealed class XpGem : GameObject
         ApplyVelocity(deltaTime);
     }
 
+    /// <inheritdoc />
     public override void Draw(IRenderer renderer)
     {
         float alpha = _life < 2f ? MathUtils.Clamp(_life / 2f, 0f, 1f) : 1f;

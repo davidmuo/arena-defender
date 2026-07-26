@@ -10,6 +10,12 @@
     <AssemblyName>ArenaDefender</AssemblyName>
     <RootNamespace>ArenaDefender</RootNamespace>
     <LangVersion>latest</LangVersion>
+    <!--
+      Emit the XML documentation file. This also makes the compiler report CS1591
+      for any public type or member without an XML comment, so documentation
+      coverage is enforced by the build rather than by inspection.
+    -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
   <PropertyGroup>
     <ApplicationManifest>app.manifest</ApplicationManifest>

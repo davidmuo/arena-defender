@@ -14,14 +14,47 @@ namespace ArenaDefender.Systems;
 /// </summary>
 public interface IGameFeedback
 {
+    /// <summary>Reported once per volley the player fires.</summary>
+    /// <param name="muzzlePosition">Where the shot left the weapon.</param>
+    /// <param name="direction">Unit direction the volley was fired in.</param>
     void OnPlayerShot(Vector2 muzzlePosition, Vector2 direction);
+
+    /// <summary>Reported when a player projectile damages an enemy.</summary>
+    /// <param name="position">Impact point.</param>
+    /// <param name="shotDirection">Direction the projectile was travelling.</param>
+    /// <param name="damage">Damage dealt, shown as a floating number.</param>
+    /// <param name="enemyColor">The struck enemy's signature colour, for spark tinting.</param>
+    /// <param name="crit">True when the hit was a critical.</param>
     void OnEnemyHit(Vector2 position, Vector2 shotDirection, float damage, Color enemyColor, bool crit);
+
+    /// <summary>Reported when an enemy is destroyed.</summary>
+    /// <param name="enemy">The enemy that died, used for its size and colour.</param>
     void OnEnemyKilled(Enemy enemy);
+
+    /// <summary>Reported when the player takes damage.</summary>
+    /// <param name="damage">Damage taken, which scales the shake and flash.</param>
     void OnPlayerHurt(float damage);
+
+    /// <summary>Reported when the player collects a power-up.</summary>
+    /// <param name="powerUp">The power-up collected, for its accent colour.</param>
+    /// <param name="position">Where it was collected.</param>
     void OnPowerUpCollected(PowerUp powerUp, Vector2 position);
+
+    /// <summary>Reported when the player collects an XP gem.</summary>
+    /// <param name="position">Where the gem was collected.</param>
     void OnXpCollected(Vector2 position);
+
+    /// <summary>Reported when the player gains a level.</summary>
+    /// <param name="playerPosition">The player's position, centre of the level-up burst.</param>
     void OnLevelUp(Vector2 playerPosition);
+
+    /// <summary>Reported when a barrel detonates.</summary>
+    /// <param name="position">Centre of the blast.</param>
     void OnBarrelExploded(Vector2 position);
+
+    /// <summary>Reported when the player unleashes the charged ultimate.</summary>
+    /// <param name="playerPosition">The player's position, centre of the burst.</param>
+    void OnUltimateActivated(Vector2 playerPosition);
 }
 
 /// <summary>
@@ -39,6 +72,13 @@ public sealed class JuiceDirector : IGameFeedback
     /// <summary>0..1 strength of the red edge-flash after the player takes damage.</summary>
     public float HurtFlash { get; private set; }
 
+    /// <summary>Creates the director over the effect systems it drives.</summary>
+    /// <param name="particles">Particle system used for bursts, sparks and damage numbers.</param>
+    /// <param name="shake">Screen-shake system fed with trauma on impacts.</param>
+    /// <param name="sound">Optional sound player; when null the game runs silently.</param>
+    /// <exception cref="ArgumentNullException">
+    /// Thrown when <paramref name="particles"/> or <paramref name="shake"/> is null.
+    /// </exception>
     public JuiceDirector(ParticleSystem particles, ScreenShake shake, ISoundPlayer? sound = null)
     {
         ArgumentNullException.ThrowIfNull(particles);
@@ -48,6 +88,8 @@ public sealed class JuiceDirector : IGameFeedback
         _sound = sound;
     }
 
+    /// <summary>Eases the hurt flash back toward zero (Lerp) once per frame.</summary>
+    /// <param name="deltaTime">Elapsed seconds since the previous frame.</param>
     public void Update(float deltaTime) =>
         HurtFlash = MathUtils.Lerp(HurtFlash, 0f, 1f - MathF.Pow(0.01f, deltaTime)); // eases out
 
@@ -62,6 +104,7 @@ public sealed class JuiceDirector : IGameFeedback
     /// <summary>Plays a UI interaction click (buttons, upgrade picks).</summary>
     public void UiClick() => _sound?.Play(SoundId.Click, 0.7f);
 
+    /// <inheritdoc />
     public void OnPlayerShot(Vector2 muzzlePosition, Vector2 direction)
     {
         _particles.EmitMuzzleFlash(muzzlePosition, direction);
@@ -69,6 +112,7 @@ public sealed class JuiceDirector : IGameFeedback
         _sound?.Play(SoundId.Shoot, 0.4f, 0.12f);
     }
 
+    /// <inheritdoc />
     public void OnEnemyHit(Vector2 position, Vector2 shotDirection, float damage, Color enemyColor, bool crit)
     {
         _particles.EmitHitSparks(position, shotDirection, enemyColor);
@@ -86,6 +130,7 @@ public sealed class JuiceDirector : IGameFeedback
         }
     }
 
+    /// <inheritdoc />
     public void OnEnemyKilled(Enemy enemy)
     {
         float scale = MathUtils.Clamp(enemy.Radius / 16f, 0.8f, 2.2f); // bigger enemy, bigger boom
@@ -95,6 +140,7 @@ public sealed class JuiceDirector : IGameFeedback
         _sound?.Play(SoundId.Explosion, MathUtils.Clamp(0.45f * scale, 0.4f, 0.9f), 0.12f);
     }
 
+    /// <inheritdoc />
     public void OnPlayerHurt(float damage)
     {
         HurtFlash = 1f;
@@ -102,6 +148,7 @@ public sealed class JuiceDirector : IGameFeedback
         _sound?.Play(SoundId.PlayerHurt, 0.8f, 0.05f);
     }
 
+    /// <inheritdoc />
     public void OnPowerUpCollected(PowerUp powerUp, Vector2 position)
     {
         _particles.EmitPickupBurst(position, powerUp.AccentColor);
@@ -109,12 +156,14 @@ public sealed class JuiceDirector : IGameFeedback
         _sound?.Play(SoundId.Pickup, 0.7f, 0.05f);
     }
 
+    /// <inheritdoc />
     public void OnXpCollected(Vector2 position)
     {
         _particles.EmitTrail(position, new Color(140, 235, 120));
         _sound?.Play(SoundId.Xp, 0.30f, 0.18f);   // quiet — this fires constantly
     }
 
+    /// <inheritdoc />
     public void OnLevelUp(Vector2 playerPosition)
     {
         _particles.EmitPickupBurst(playerPosition, new Color(140, 235, 120));
@@ -123,6 +172,7 @@ public sealed class JuiceDirector : IGameFeedback
         _sound?.Play(SoundId.LevelUp, 0.85f, 0.03f);
     }
 
+    /// <inheritdoc />
     public void OnBarrelExploded(Vector2 position)
     {
         _particles.EmitDeathBurst(position, new Color(255, 150, 60), 2.4f);
@@ -130,5 +180,16 @@ public sealed class JuiceDirector : IGameFeedback
         _shake.Add(0.5f);
         _pendingHitStop += GameBalance.HitStopHeavy;
         _sound?.Play(SoundId.BigBoom, 0.9f, 0.06f);
+    }
+
+    /// <inheritdoc />
+    public void OnUltimateActivated(Vector2 playerPosition)
+    {
+        // A cold shockwave that reads differently from a kill or an explosion.
+        _particles.EmitPickupBurst(playerPosition, new Color(150, 225, 255));
+        _particles.EmitDeathBurst(playerPosition, new Color(190, 240, 255), 2.0f);
+        _shake.Add(0.34f);
+        _pendingHitStop += GameBalance.HitStopHeavy;
+        _sound?.Play(SoundId.LevelUp, 0.9f, 0.02f);
     }
 }

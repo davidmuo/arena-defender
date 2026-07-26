@@ -8,10 +8,19 @@ namespace ArenaDefender.Entities.PowerUps;
 /// <summary>Identifies the concrete power-up kinds the spawner can drop.</summary>
 public enum PowerUpKind
 {
+    /// <summary>Restores a fixed amount of health.</summary>
     Health,
+
+    /// <summary>Temporarily increases movement speed.</summary>
     Speed,
+
+    /// <summary>Temporarily shortens the interval between shots.</summary>
     RapidFire,
+
+    /// <summary>Temporarily increases projectile damage.</summary>
     Damage,
+
+    /// <summary>Temporarily blocks all incoming damage.</summary>
     Shield
 }
 
@@ -28,13 +37,19 @@ public abstract class PowerUp : GameObject
     private float _life = GameBalance.PowerUpLifetime;
     private float _pulse;
 
+    /// <summary>Initialises the shared pickup state.</summary>
+    /// <param name="position">Spawn position in world space.</param>
+    /// <param name="player">Player used for the magnet pull and for applying the effect.</param>
     protected PowerUp(Vector2 position, Player player)
         : base(position, GameBalance.PowerUpRadius)
     {
         _player = player;
     }
 
+    /// <summary>Which kind of power-up this is, as produced by the factory.</summary>
     public abstract PowerUpKind Kind { get; }
+
+    /// <summary>Colour of this power-up's halo, ring and pickup particles.</summary>
     protected abstract Color IconColor { get; }
 
     /// <summary>Name of the item sprite that represents this power-up.</summary>
@@ -46,6 +61,7 @@ public abstract class PowerUp : GameObject
     /// <summary>Applies this power-up's effect to the player. Called on pickup.</summary>
     public abstract void Collect(Player player);
 
+    /// <inheritdoc />
     public override void Update(float deltaTime)
     {
         _pulse += deltaTime * 4f;
@@ -61,6 +77,7 @@ public abstract class PowerUp : GameObject
         }
     }
 
+    /// <inheritdoc />
     public override void Draw(IRenderer renderer)
     {
         // Fade out over the final second of the pickup's life.

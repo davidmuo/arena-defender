@@ -35,8 +35,11 @@ public sealed class ParticleSystem
     private readonly List<Particle> _particles = new(MaxParticles);
     private readonly Random _rng = new();
 
+    /// <summary>Removes every live particle, for example when a new run starts.</summary>
     public void Clear() => _particles.Clear();
 
+    /// <summary>Ages every particle, applies drag and movement, and removes expired ones.</summary>
+    /// <param name="deltaTime">Elapsed seconds since the previous frame.</param>
     public void Update(float deltaTime)
     {
         for (int i = _particles.Count - 1; i >= 0; i--)
@@ -54,6 +57,8 @@ public sealed class ParticleSystem
         }
     }
 
+    /// <summary>Draws every particle, Lerping size and colour across its lifetime.</summary>
+    /// <param name="renderer">Drawing abstraction to render through.</param>
     public void Draw(IRenderer renderer)
     {
         foreach (Particle p in _particles)

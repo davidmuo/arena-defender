@@ -9,7 +9,10 @@ namespace ArenaDefender.Entities;
 /// <summary>Distinguishes who fired a projectile so it only harms the other side.</summary>
 public enum Faction
 {
+    /// <summary>Fired by the player; harms enemies and barrels.</summary>
     Player,
+
+    /// <summary>Fired by an enemy turret; harms only the player.</summary>
     Enemy
 }
 
@@ -28,9 +31,19 @@ public sealed class Projectile : GameObject
 
     private string SpriteId => Faction == Faction.Player ? "shuriken" : "energyball";
 
+    /// <summary>Damage this projectile deals on impact, before critical multipliers.</summary>
     public float Damage { get; }
+
+    /// <summary>Who fired this projectile, which decides what it is allowed to hit.</summary>
     public Faction Faction { get; }
 
+    /// <summary>Creates a projectile travelling at a constant velocity.</summary>
+    /// <param name="position">Muzzle position where the shot starts.</param>
+    /// <param name="velocity">Constant velocity vector (direction × speed).</param>
+    /// <param name="damage">Damage dealt on impact.</param>
+    /// <param name="faction">Who fired the shot.</param>
+    /// <param name="color">Tint used for its glow and trail.</param>
+    /// <param name="pierce">How many targets it may hit before expiring; at least 1.</param>
     public Projectile(Vector2 position, Vector2 velocity, float damage, Faction faction, Color color,
                       int pierce = 1)
         : base(position, faction == Faction.Player ? GameBalance.ProjectileRadius : GameBalance.ProjectileRadius + 1.5f)
@@ -58,6 +71,7 @@ public sealed class Projectile : GameObject
         return true;
     }
 
+    /// <inheritdoc />
     public override void Update(float deltaTime)
     {
         // Direction & vectors: position advances along the velocity vector.
@@ -71,6 +85,7 @@ public sealed class Projectile : GameObject
             Kill();
     }
 
+    /// <inheritdoc />
     public override void Draw(IRenderer renderer)
     {
         // Faint halo keeps shots readable against the grass.

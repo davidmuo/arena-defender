@@ -19,6 +19,11 @@ public sealed class EnemySpawner
     private readonly Random _rng;
     private float _timer;
 
+    /// <summary>Creates the spawner over its collaborators.</summary>
+    /// <param name="factory">Factory used to construct enemies (an abstraction, per DIP).</param>
+    /// <param name="difficulty">Supplies the spawn cadence, health scale and enemy mix.</param>
+    /// <param name="rng">Random source for spawn edges and enemy-type rolls.</param>
+    /// <exception cref="ArgumentNullException">Thrown when any argument is null.</exception>
     public EnemySpawner(IEnemyFactory factory, DifficultyDirector difficulty, Random rng)
     {
         ArgumentNullException.ThrowIfNull(factory);
@@ -30,8 +35,15 @@ public sealed class EnemySpawner
         _timer = GameBalance.SpawnIntervalStart;
     }
 
+    /// <summary>Restores the starting spawn cadence for a new run.</summary>
     public void Reset() => _timer = GameBalance.SpawnIntervalStart;
 
+    /// <summary>
+    /// Counts down the spawn timer and, when it elapses, spawns one enemy just outside
+    /// a random screen edge with difficulty-scaled health.
+    /// </summary>
+    /// <param name="deltaTime">Elapsed seconds since the previous frame.</param>
+    /// <param name="world">World the new enemy is added to.</param>
     public void Update(float deltaTime, World world)
     {
         _timer -= deltaTime;

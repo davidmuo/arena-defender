@@ -6,8 +6,12 @@ steadily climbs. The project is designed to demonstrate practical game mathemati
 (distance, vectors, dot product, cross product, linear interpolation) alongside clean,
 object-oriented, SOLID-aligned software design.
 
-> **Full technical report:** [`docs/REPORT.md`](docs/REPORT.md) — architecture, mathematics,
-> testing approach and development process, with diagrams.
+> **Documentation**
+> - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — **Application Design Document**: architecture,
+>   entity model, mathematics, OOP/SOLID and the data-structure & pattern justifications, with diagrams.
+> - [`docs/TESTING.md`](docs/TESTING.md) — **Testing Strategy**: approach, coverage, edge cases and results.
+> - [`docs/SUBMISSION.md`](docs/SUBMISSION.md) — submission links and the requirements checklist.
+> - [`docs/REPORT.md`](docs/REPORT.md) — the two documents above combined into one report.
 
 The game uses real sprite art (Kenney's CC0 *Top-down Shooter* pack) over a tiled,
 vignetted arena, with a full "game feel" layer: screen shake, hit-stop freeze frames,
@@ -34,7 +38,7 @@ automatically, so no manual asset steps are needed.
 ## How to test
 
 ```bash
-dotnet test                                # runs the full xUnit suite (81 tests)
+dotnet test                                # runs the full xUnit suite (99 test cases)
 ```
 
 The solution (`ArenaDefender.sln`) contains the game project and the
@@ -46,7 +50,8 @@ The solution (`ArenaDefender.sln`) contains the game project and the
 | --- | --- |
 | Move | **W A S D** or **Arrow keys** |
 | Aim | **Mouse** |
-| Shoot | **Left mouse button** or **Space** (hold to auto-fire) |
+| Shoot | *Automatic* — the weapon fires continuously wherever you aim |
+| Ultimate (orbiting blades) | **Space**, once the POWER bar is full |
 | Start / Restart | **Enter** or click the on-screen button |
 | Quit | **Esc** |
 
@@ -54,11 +59,14 @@ The solution (`ArenaDefender.sln`) contains the game project and the
 
 ## How to play
 
-Aim with the mouse and hold **Left-click** or **Space** to fire; move with **WASD**/arrows
-(see the Controls table above). Then:
+Move with **WASD**/arrows and aim with the mouse — your weapon fires **automatically**, so
+you concentrate on positioning (see the Controls table above). Then:
 
 - Enemies spawn from the screen edges and home in on you.
 - Shoot them to earn points; you also earn points continuously for surviving.
+- The **POWER** bar fills as you survive and defeat enemies. When it is full, press
+  **Space** to unleash a ring of spinning shurikens that orbit you and shred anything
+  they touch for a few seconds.
 - Some defeated enemies drop power-ups — grab them for temporary buffs (and bonus points).
 - You have **3 lives** and a **health bar**. When health hits zero you lose a life and
   respawn at full health; lose all lives and it's **Game Over**.
@@ -86,8 +94,12 @@ Continuous spawning via [Systems/EnemySpawner.cs](Systems/EnemySpawner.cs). **Fo
 | **Turret** | [TurretEnemy.cs](Entities/Enemies/TurretEnemy.cs) | Ranged: keeps distance and fires within a field-of-view cone |
 
 ### 3. Projectile / attack system — [Entities/Projectile.cs](Entities/Projectile.cs), [Entities/Weapon.cs](Entities/Weapon.cs)
-The player fires projectiles (mouse/Space) with a cooldown-governed `Weapon`. Turret enemies
-fire their own projectiles. Projectiles carry a `Faction` so they only harm the opposing side.
+The player's weapon is **fully automatic**: a cooldown-governed `Weapon` fires a volley toward
+the aim direction whenever it is off cooldown. Turret enemies fire their own projectiles.
+Projectiles carry a `Faction` so they only harm the opposing side. A second attack mode —
+the **ultimate** ([Systems/UltimateSystem.cs](Systems/UltimateSystem.cs),
+[Entities/OrbitingBlade.cs](Entities/OrbitingBlade.cs)) — charges from survival time and kills,
+and on **Space** surrounds the player with orbiting blades that damage enemies on contact.
 
 ### 4. Collision system — [Systems/CollisionSystem.cs](Systems/CollisionSystem.cs)
 All required interactions, using circle-vs-circle distance tests
@@ -217,8 +229,10 @@ Game/        World, GameController (state machine), ArenaDefenderHost (MonoGame 
 
 Other practices: immutable `Vector2` value type, composition (the player *has-a* `Weapon`),
 centralised configuration, systematic input validation and a top-level crash handler
-([Core/CrashLogger.cs](Core/CrashLogger.cs)), and thorough XML documentation comments on
-every public type. Logic is covered by an xUnit suite of 81 tests (`dotnet test`).
+([Core/CrashLogger.cs](Core/CrashLogger.cs)), and XML documentation comments on **every**
+public type and member — the project builds with `GenerateDocumentationFile` enabled, so the
+compiler flags any undocumented public member and the build is warning-free. Logic is covered
+by an xUnit suite of 99 test cases (`dotnet test`).
 
 ---
 
@@ -235,8 +249,8 @@ every public type. Logic is covered by an xUnit suite of 81 tests (`dotnet test`
 | `Game/` | `World`, `GameController`, `GameState`, `ArenaDefenderHost` |
 | `Content/` | SpriteFonts and sounds built by the MonoGame content pipeline |
 | `Sprites/` | PNG sprite art loaded at runtime |
-| `UnitTests/` | `ArenaDefender.Tests` — xUnit project (81 tests) |
-| `docs/` | `REPORT.md` — full technical report with diagrams |
+| `UnitTests/` | `ArenaDefender.Tests` — xUnit project (99 test cases) |
+| `docs/` | `ARCHITECTURE.md` (design document), `TESTING.md` (testing strategy), `SUBMISSION.md` (deliverable links), `REPORT.md` (combined report) |
 
 ---
 

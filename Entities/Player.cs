@@ -9,9 +9,16 @@ namespace ArenaDefender.Entities;
 /// <summary>Temporary buffs a power-up can grant to the player.</summary>
 public enum PlayerEffect
 {
+    /// <summary>Temporarily multiplies movement speed.</summary>
     SpeedBoost,
+
+    /// <summary>Temporarily shortens the interval between shots.</summary>
     RapidFire,
+
+    /// <summary>Temporarily multiplies projectile damage.</summary>
     DamageBoost,
+
+    /// <summary>Temporarily blocks all incoming damage.</summary>
     Shield
 }
 
@@ -34,23 +41,38 @@ public sealed class Player : GameObject
     /// <summary>Permanent run-upgrades chosen on level-up.</summary>
     public PlayerStats Stats { get; } = new();
 
+    /// <summary>Current health of the active life, clamped to 0..<see cref="MaxHealth"/>.</summary>
     public float Health { get; private set; } = GameBalance.PlayerMaxHealth;
+
+    /// <summary>Maximum health: the base value plus any vitality upgrades taken this run.</summary>
     public float MaxHealth => GameBalance.PlayerMaxHealth + Stats.MaxHealthBonus;
+
+    /// <summary>Lives remaining. Reaching zero health consumes one; at zero lives the run ends.</summary>
     public int Lives { get; private set; } = GameBalance.PlayerStartLives;
+
+    /// <summary>Current facing angle in radians, eased toward the aim direction each frame.</summary>
     public float FacingAngle { get; private set; }
+
+    /// <summary>True once every life has been spent, which ends the run.</summary>
     public bool IsDead { get; private set; }
 
+    /// <summary>Creates the player at <paramref name="position"/> with full health and lives.</summary>
+    /// <param name="position">Starting position, normally the centre of the arena.</param>
     public Player(Vector2 position) : base(position, GameBalance.PlayerRadius) { }
 
     // ---- Effective stats: algebra combining base value, upgrades and power-ups ----
+
+    /// <summary>Movement speed after upgrade multipliers and any active speed boost.</summary>
     public float EffectiveSpeed =>
         GameBalance.PlayerBaseSpeed * Stats.SpeedMultiplier *
         (IsEffectActive(PlayerEffect.SpeedBoost) ? GameBalance.SpeedBoostMultiplier : 1f);
 
+    /// <summary>Seconds between shots after fire-rate upgrades and any active rapid fire.</summary>
     public float EffectiveFireInterval =>
         GameBalance.BaseFireInterval / Stats.FireRateMultiplier /
         (IsEffectActive(PlayerEffect.RapidFire) ? GameBalance.RapidFireMultiplier : 1f);
 
+    /// <summary>Damage per projectile after damage upgrades and any active damage boost.</summary>
     public float EffectiveDamage =>
         GameBalance.BaseProjectileDamage * Stats.DamageMultiplier *
         (IsEffectActive(PlayerEffect.DamageBoost) ? GameBalance.DamageBoostMultiplier : 1f);
@@ -62,20 +84,34 @@ public sealed class Player : GameObject
         Health = MathUtils.Clamp(Health + amount, 0f, MaxHealth);
     }
 
+    /// <summary>True while the shield power-up is active, which blocks all damage.</summary>
     public bool IsShielded => IsEffectActive(PlayerEffect.Shield);
+
+    /// <summary>True while damage cannot land, either from post-hit i-frames or a shield.</summary>
     public bool IsInvulnerable => _invuln > 0f || IsShielded;
 
+    /// <summary>Returns true when the given timed effect still has time remaining.</summary>
+    /// <param name="effect">The effect to query.</param>
     public bool IsEffectActive(PlayerEffect effect) =>
         _effectTimers.TryGetValue(effect, out float t) && t > 0f;
 
+    /// <summary>Seconds left on the given effect, or zero when it is not active.</summary>
+    /// <param name="effect">The effect to query.</param>
     public float EffectRemaining(PlayerEffect effect) =>
         _effectTimers.TryGetValue(effect, out float t) ? MathF.Max(0f, t) : 0f;
 
+    /// <summary>Read-only view of every active effect and its remaining seconds, for the HUD.</summary>
     public IReadOnlyDictionary<PlayerEffect, float> ActiveEffects => _effectTimers;
 
     /// <summary>Stores the frame's input; applied during <see cref="Update"/>.</summary>
     public void SetInput(InputState input) => _input = input;
 
+    /// <summary>
+    /// Advances the player by one frame: ticks power-up timers and i-frames, converts
+    /// the stored input into velocity, moves and clamps to the arena, advances the walk
+    /// cycle, eases the facing angle toward the aim and fades the damage flash.
+    /// </summary>
+    /// <param name="deltaTime">Elapsed seconds since the previous frame.</param>
     public override void Update(float deltaTime)
     {
         TickEffects(deltaTime);
@@ -128,14 +164,19 @@ public sealed class Player : GameObject
         }
     }
 
-    /// <summary>Attempts to fire; returns the volley when input is held and the weapon is ready.</summary>
+    /// <summary>
+    /// Fires automatically whenever the weapon is off cooldown — the player aims, the
+    /// weapon keeps up a continuous stream by itself. Returns the volley, or null while
+    /// the weapon is still recharging.
+    /// </summary>
     public List<Projectile>? TryShoot()
     {
-        if (!_input.FireHeld || !_weapon.IsReady) return null;
+        if (!_weapon.IsReady) return null;
         return _weapon.FireVolley(Position, AimDirection, EffectiveDamage, EffectiveFireInterval,
                                   Stats.MultiShot, Stats.Pierce);
     }
 
+    /// <summary>Weapon recharge progress in the range 0..1, used by the HUD cooldown pip.</summary>
     public float WeaponCooldownFraction => _weapon.CooldownFraction(EffectiveFireInterval);
 
     // ---- Damage & lives ----------------------------------------------------
@@ -174,10 +215,21 @@ public sealed class Player : GameObject
     }
 
     // ---- Power-up grant API (called polymorphically by PowerUp subtypes) -----
+
+    /// <summary>Restores health, never exceeding <see cref="MaxHealth"/>.</summary>
+    /// <param name="amount">Health to restore.</param>
     public void Heal(float amount) => Health = MathUtils.Clamp(Health + amount, 0f, MaxHealth);
+
+    /// <summary>Starts (or refreshes) the temporary movement-speed boost.</summary>
     public void GrantSpeedBoost() => GrantEffect(PlayerEffect.SpeedBoost, GameBalance.SpeedBoostDuration);
+
+    /// <summary>Starts (or refreshes) the temporary rapid-fire effect.</summary>
     public void GrantRapidFire() => GrantEffect(PlayerEffect.RapidFire, GameBalance.RapidFireDuration);
+
+    /// <summary>Starts (or refreshes) the temporary damage boost.</summary>
     public void GrantDamageBoost() => GrantEffect(PlayerEffect.DamageBoost, GameBalance.DamageBoostDuration);
+
+    /// <summary>Starts (or refreshes) the temporary shield that blocks all damage.</summary>
     public void GrantShield() => GrantEffect(PlayerEffect.Shield, GameBalance.ShieldDuration);
 
     private void GrantEffect(PlayerEffect effect, float duration)
@@ -204,6 +256,12 @@ public sealed class Player : GameObject
         Position = new Vector2(x, y);
     }
 
+    /// <summary>
+    /// Draws the player: a ground shadow, the directional sprite frame with a
+    /// walk-cycle squash, a red damage-flash tint that fades via Lerp, an i-frame
+    /// blink, and the pulsing bubble while shielded.
+    /// </summary>
+    /// <param name="renderer">Drawing abstraction to render through.</param>
     public override void Draw(IRenderer renderer)
     {
         // Skip a frame occasionally while invulnerable to produce a blink.

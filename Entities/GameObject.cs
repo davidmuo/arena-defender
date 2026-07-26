@@ -25,6 +25,9 @@ public abstract class GameObject : IUpdatable, IRenderable, ICollidable
     /// <summary>When false the object is removed from the world at end of frame.</summary>
     public bool IsAlive { get; protected set; } = true;
 
+    /// <summary>Initialises the shared position and collision radius.</summary>
+    /// <param name="position">Starting world-space position.</param>
+    /// <param name="radius">Collision radius in pixels.</param>
     protected GameObject(Vector2 position, float radius)
     {
         Position = position;

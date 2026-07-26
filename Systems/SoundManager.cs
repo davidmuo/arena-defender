@@ -8,14 +8,23 @@ namespace ArenaDefender.Systems;
 /// <summary>Logical sound events the game can trigger.</summary>
 public enum SoundId
 {
+    /// <summary>The player's weapon firing.</summary>
     Shoot,
+    /// <summary>A projectile striking an enemy.</summary>
     Hit,
+    /// <summary>An enemy being destroyed.</summary>
     Explosion,
+    /// <summary>A barrel detonating.</summary>
     BigBoom,
+    /// <summary>The player taking damage.</summary>
     PlayerHurt,
+    /// <summary>Collecting a power-up.</summary>
     Pickup,
+    /// <summary>Collecting an XP gem.</summary>
     Xp,
+    /// <summary>Gaining a level.</summary>
     LevelUp,
+    /// <summary>A UI button or upgrade card being clicked.</summary>
     Click
 }
 
@@ -40,6 +49,12 @@ public sealed class SoundManager : ISoundPlayer
     private readonly Dictionary<SoundId, SoundEffect> _sounds = new();
     private readonly Random _rng = new();
 
+    /// <summary>
+    /// Loads every sound effect through the content pipeline. Individual assets that
+    /// fail to load are skipped, so a missing file degrades to silence rather than crashing.
+    /// </summary>
+    /// <param name="content">Content manager used to load the built sound assets.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="content"/> is null.</exception>
     public SoundManager(ContentManager content)
     {
         ArgumentNullException.ThrowIfNull(content);
@@ -60,6 +75,7 @@ public sealed class SoundManager : ISoundPlayer
         catch { /* a missing sound must never crash the game */ }
     }
 
+    /// <inheritdoc />
     public void Play(SoundId id, float volume = 1f, float pitchJitter = 0.08f)
     {
         if (!_sounds.TryGetValue(id, out SoundEffect? sound)) return;

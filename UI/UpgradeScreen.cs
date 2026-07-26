@@ -13,8 +13,8 @@ namespace ArenaDefender.UI;
 public sealed class UpgradeScreen
 {
     private const float CardWidth = 300f;
-    private const float CardHeight = 224f;
-    private const float CardSpacing = 326f;
+    private const float CardHeight = 250f;
+    private const float CardSpacing = 328f;
 
     private readonly UpgradeDefinition[] _choices;
     private readonly float[] _hover;
@@ -22,6 +22,10 @@ public sealed class UpgradeScreen
     private readonly int _height;
     private float _appear;
 
+    /// <summary>Lays out one card per offered upgrade, centred in the window.</summary>
+    /// <param name="choices">The upgrades offered this level-up, normally three.</param>
+    /// <param name="width">Window width in pixels.</param>
+    /// <param name="height">Window height in pixels.</param>
     public UpgradeScreen(UpgradeDefinition[] choices, int width, int height)
     {
         _choices = choices;
@@ -43,6 +47,10 @@ public sealed class UpgradeScreen
                MathF.Abs(point.Y - c.Y) <= CardHeight / 2f;
     }
 
+    /// <summary>Animates the cards and returns the upgrade the player clicked, if any.</summary>
+    /// <param name="input">This frame's input snapshot.</param>
+    /// <param name="deltaTime">Elapsed seconds since the previous frame.</param>
+    /// <returns>The chosen upgrade, or null while the player is still deciding.</returns>
     public UpgradeDefinition? Update(InputState input, float deltaTime)
     {
         _appear = MathUtils.SmoothTowards(_appear, 1f, 0.3f, deltaTime);
@@ -56,6 +64,8 @@ public sealed class UpgradeScreen
         return null;
     }
 
+    /// <summary>Draws the dimmed backdrop, heading and the upgrade cards, animated with Lerp.</summary>
+    /// <param name="renderer">Drawing abstraction to render through.</param>
     public void Draw(IRenderer renderer)
     {
         renderer.FillRectangle(Vector2.Zero, new Vector2(_width, _height),
@@ -82,21 +92,43 @@ public sealed class UpgradeScreen
         var size = new Vector2(CardWidth, CardHeight) * (1f + 0.05f * hover);
         Vector2 topLeft = center - size * 0.5f;
 
+        // Hovered cards lift slightly and cast a stronger shadow, so the choice under
+        // the cursor reads as raised off the backdrop.
+        float lift = 4f + 6f * hover;
+        renderer.FillRectangle(topLeft + new Vector2(0f, lift), size,
+            ColorUtils.WithAlpha(Color.Black, (0.18f + 0.14f * hover) * _appear));
+        if (hover > 0.05f)
+            renderer.DrawGlow(center, CardWidth * 0.62f,
+                ColorUtils.WithAlpha(new Color(255, 214, 140), 0.20f * hover * _appear));
+
         Color tint = ColorUtils.Lerp(new Color(214, 208, 196), Color.White, hover);
         renderer.DrawPanel(topLeft, size, ColorUtils.WithAlpha(tint, _appear));
 
+        // Everything below is placed inside the card's real content area, so no row can
+        // slide under the frame at any card size.
+        Vector2 content = PanelMetrics.ContentOrigin(topLeft, size);
+        Vector2 contentSize = PanelMetrics.ContentSize(size);
+        float cx = content.X + contentSize.X * 0.5f;
+
+        TextLayout.DrawFitted(renderer, upgrade.Name, new Vector2(cx, content.Y + 14f),
+            ColorUtils.WithAlpha(new Color(150, 96, 28), _appear), contentSize.X);
+
         // A divider under the title keeps name and description from crowding.
-        renderer.DrawTextCentered(upgrade.Name, center - new Vector2(0f, 74f),
-            ColorUtils.WithAlpha(new Color(150, 96, 28), _appear));
-        renderer.FillRectangle(new Vector2(center.X - CardWidth * 0.36f, center.Y - 46f),
-            new Vector2(CardWidth * 0.72f, 2f), ColorUtils.WithAlpha(new Color(150, 120, 80), 0.6f * _appear));
-        DrawWrapped(renderer, upgrade.Description, center + new Vector2(0, 2f), CardWidth - 52f,
-            ColorUtils.WithAlpha(new Color(60, 50, 42), _appear));
-        renderer.DrawTextCentered("CLICK TO SELECT", center + new Vector2(0f, 82f),
-            ColorUtils.WithAlpha(new Color(120, 104, 92), _appear * (0.5f + 0.5f * hover)), FontSize.Normal, 0.85f);
+        float ruleWidth = contentSize.X * 0.86f;
+        renderer.FillRectangle(new Vector2(cx - ruleWidth * 0.5f, content.Y + 38f), new Vector2(ruleWidth, 2f),
+            ColorUtils.WithAlpha(new Color(150, 120, 80), 0.6f * _appear));
+
+        DrawWrapped(renderer, upgrade.Description, new Vector2(cx, content.Y + contentSize.Y * 0.5f + 6f),
+            contentSize.X, ColorUtils.WithAlpha(new Color(60, 50, 42), _appear));
+
+        TextLayout.DrawFitted(renderer, "CLICK TO SELECT",
+            new Vector2(cx, content.Y + contentSize.Y - 10f),
+            ColorUtils.WithAlpha(new Color(120, 104, 92), _appear * (0.5f + 0.5f * hover)),
+            contentSize.X, FontSize.Normal, 0.85f);
 
         if (hover > 0.05f)
-            renderer.DrawSprite("arrow", new Vector2(topLeft.X - MathUtils.Lerp(16f, 6f, hover), center.Y - 74f),
+            renderer.DrawSprite("arrow",
+                new Vector2(topLeft.X - MathUtils.Lerp(16f, 6f, hover), content.Y + 14f),
                 0f, 26f, ColorUtils.WithAlpha(new Color(150, 96, 28), hover));
     }
 

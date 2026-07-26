@@ -15,8 +15,11 @@ public sealed class Barrel : GameObject
 {
     private float _pulse;
 
+    /// <summary>Damage the barrel can still absorb before it detonates.</summary>
     public float Health { get; private set; } = GameBalance.BarrelHealth;
 
+    /// <summary>Creates an intact barrel at the given position.</summary>
+    /// <param name="position">Spawn position in world space.</param>
     public Barrel(Vector2 position) : base(position, GameBalance.BarrelRadius) { }
 
     /// <summary>Applies damage; returns true when this hit detonates the barrel.</summary>
@@ -31,8 +34,15 @@ public sealed class Barrel : GameObject
         return false;
     }
 
+    /// <summary>Advances the warning-glow pulse; barrels do not move.</summary>
+    /// <param name="deltaTime">Elapsed seconds since the previous frame.</param>
     public override void Update(float deltaTime) => _pulse += deltaTime * 3f;
 
+    /// <summary>
+    /// Draws the barrel procedurally: shadow, pulsing warning glow, body, rim,
+    /// hazard stripe and cap, plus a flickering rim once it has been damaged.
+    /// </summary>
+    /// <param name="renderer">Drawing abstraction to render through.</param>
     public override void Draw(IRenderer renderer)
     {
         float pulse = 0.5f + 0.5f * MathF.Sin(_pulse);

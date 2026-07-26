@@ -22,6 +22,8 @@ public sealed class Weapon
     public float CooldownFraction(float interval) =>
         interval <= 0f ? 0f : MathUtils.Clamp(_cooldown / interval, 0f, 1f);
 
+    /// <summary>Counts the reload cooldown down toward zero, never below it.</summary>
+    /// <param name="deltaTime">Elapsed seconds since the previous frame.</param>
     public void Tick(float deltaTime) =>
         _cooldown = MathF.Max(0f, _cooldown - deltaTime);
 
@@ -30,8 +32,15 @@ public sealed class Weapon
     /// <summary>
     /// Fires a volley of <paramref name="multiShot"/> projectiles fanned around
     /// <paramref name="direction"/> and resets the cooldown. Each spread angle is
-    /// a rotation of the base aim vector (direction & vectors in action).
+    /// a rotation of the base aim vector (direction and vectors in action).
     /// </summary>
+    /// <param name="origin">Centre of the shooter; the muzzle is offset from here along the aim.</param>
+    /// <param name="direction">Aim direction; normalised internally.</param>
+    /// <param name="damage">Damage carried by each projectile in the volley.</param>
+    /// <param name="interval">Seconds of cooldown applied before the next shot.</param>
+    /// <param name="multiShot">Number of projectiles in the fan.</param>
+    /// <param name="pierce">How many enemies each projectile may pass through.</param>
+    /// <returns>The projectiles that make up the volley.</returns>
     public List<Projectile> FireVolley(Vector2 origin, Vector2 direction, float damage,
                                        float interval, int multiShot, int pierce)
     {

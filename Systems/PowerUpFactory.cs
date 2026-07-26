@@ -9,7 +9,13 @@ namespace ArenaDefender.Systems;
 /// <summary>Creates power-ups of a requested kind, and can pick a random kind for drops.</summary>
 public interface IPowerUpFactory
 {
+    /// <summary>Creates a power-up of the requested kind.</summary>
+    /// <param name="kind">Which power-up to create.</param>
+    /// <param name="position">Spawn position in world space.</param>
+    /// <returns>The new power-up.</returns>
     PowerUp Create(PowerUpKind kind, Vector2 position);
+    /// <summary>Picks a power-up kind at random, used when an enemy rolls a drop.</summary>
+    /// <returns>A randomly chosen kind.</returns>
     PowerUpKind RandomKind();
 }
 
@@ -23,6 +29,10 @@ public sealed class PowerUpFactory : IPowerUpFactory
     private readonly PowerUpKind[] _kinds;
     private readonly Random _rng;
 
+    /// <summary>Builds the registry mapping each power-up kind to its creation delegate.</summary>
+    /// <param name="player">Player passed to each power-up for its magnet and effect.</param>
+    /// <param name="rng">Random source backing <see cref="RandomKind"/>.</param>
+    /// <exception cref="ArgumentNullException">Thrown when an argument is null.</exception>
     public PowerUpFactory(Player player, Random rng)
     {
         ArgumentNullException.ThrowIfNull(player);
@@ -39,6 +49,10 @@ public sealed class PowerUpFactory : IPowerUpFactory
         _kinds = new List<PowerUpKind>(_creators.Keys).ToArray();
     }
 
+    /// <inheritdoc />
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="kind"/> has no registered creator.
+    /// </exception>
     public PowerUp Create(PowerUpKind kind, Vector2 position)
     {
         if (!_creators.TryGetValue(kind, out Func<Vector2, PowerUp>? creator))
@@ -47,5 +61,6 @@ public sealed class PowerUpFactory : IPowerUpFactory
         return creator(position);
     }
 
+    /// <inheritdoc />
     public PowerUpKind RandomKind() => _kinds[_rng.Next(_kinds.Length)];
 }

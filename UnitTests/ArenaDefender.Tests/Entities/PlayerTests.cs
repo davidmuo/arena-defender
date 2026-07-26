@@ -111,11 +111,11 @@ public class PlayerTests
     }
 
     [Fact]
-    public void TryShoot_FiresWhenHeld_ThenRespectsCooldown()
+    public void TryShoot_FiresAutomatically_ThenRespectsCooldown()
     {
         var player = NewPlayer();
         player.SetInput(new InputState(Vector2.Zero, new Vector2(800, 360),
-            fireHeld: true, confirmPressed: false, clickPressed: false));
+            ultimatePressed: false, confirmPressed: false, clickPressed: false));
 
         var first = player.TryShoot();
         Assert.NotNull(first);
@@ -126,11 +126,24 @@ public class PlayerTests
     }
 
     [Fact]
-    public void TryShoot_DoesNothingWhenNotFiring()
+    public void TryShoot_FiresWithoutAnyInputHeld()
+    {
+        // The weapon is fully automatic: no fire input exists, so a fresh player with a
+        // neutral input snapshot must still produce a volley.
+        var player = NewPlayer();
+        player.SetInput(InputState.Empty);
+        Assert.NotNull(player.TryShoot());
+    }
+
+    [Fact]
+    public void TryShoot_ResumesAfterCooldownElapses()
     {
         var player = NewPlayer();
-        player.SetInput(new InputState(Vector2.Zero, new Vector2(800, 360),
-            fireHeld: false, confirmPressed: false, clickPressed: false));
-        Assert.Null(player.TryShoot());
+        player.SetInput(InputState.Empty);
+        Assert.NotNull(player.TryShoot());
+
+        // Ticking past the fire interval must re-arm the weapon on its own.
+        player.Update(GameBalance.BaseFireInterval + 0.01f);
+        Assert.NotNull(player.TryShoot());
     }
 }

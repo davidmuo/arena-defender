@@ -41,6 +41,7 @@ public sealed class GameController
     private EnemySpawner _spawner = null!;
     private CollisionSystem _collision = null!;
     private LevelSystem _levels = new();
+    private readonly UltimateSystem _ultimate = new();
     private readonly UpgradePool _upgradePool = new();
     private UpgradeScreen? _upgradeScreen;
 
@@ -51,6 +52,10 @@ public sealed class GameController
     private float _barrelTimer = GameBalance.BarrelSpawnInterval;
     private InputState _lastInput = InputState.Empty;
 
+    /// <summary>Creates the controller in the Start state for a window of the given size.</summary>
+    /// <param name="width">Arena and window width in pixels.</param>
+    /// <param name="height">Arena and window height in pixels.</param>
+    /// <param name="sound">Optional sound player; when null the game runs silently.</param>
     public GameController(int width, int height, ISoundPlayer? sound = null)
     {
         _width = width;
@@ -76,11 +81,12 @@ public sealed class GameController
         _difficulty = new DifficultyDirector();
         _spawner = new EnemySpawner(enemyFactory, _difficulty, _rng);
         _levels = new LevelSystem();
-        _collision = new CollisionSystem(_score, powerUpFactory, _levels, _rng, _juice);
+        _collision = new CollisionSystem(_score, powerUpFactory, _levels, _rng, _juice, _ultimate);
 
         _particles.Clear();
         _shake.Reset();
         _score.Reset();
+        _ultimate.Reset();
         _hud.Reset(player);
         _upgradeScreen = null;
         _introFade = 1f;
@@ -89,6 +95,12 @@ public sealed class GameController
         _state = GameState.Playing;
     }
 
+    /// <summary>
+    /// Advances the game by one frame, dispatching on the current state: title screen,
+    /// the play simulation, the upgrade choice, or the game-over screen.
+    /// </summary>
+    /// <param name="input">This frame's input snapshot.</param>
+    /// <param name="deltaTime">Elapsed seconds since the previous frame.</param>
     public void Update(InputState input, float deltaTime)
     {
         _lastInput = input;
@@ -136,6 +148,13 @@ public sealed class GameController
         _introFade = MathUtils.SmoothTowards(_introFade, 0f, 0.25f, deltaTime);
 
         _difficulty.Update(deltaTime);
+        _ultimate.Update(deltaTime);
+
+        // Space unleashes the ultimate once the meter is full: a ring of blades that
+        // orbit the player and shred anything they sweep through.
+        if (input.UltimatePressed && _ultimate.TryActivate())
+            UnleashUltimate();
+
         _world.Player.SetInput(input);
         _world.UpdateEntities(deltaTime, _juice);
         _spawner.Update(deltaTime, _world);
@@ -183,6 +202,25 @@ public sealed class GameController
         _juice.UiClick();
         _upgradeScreen = null;
         _state = GameState.Playing;   // any further queued level-ups re-trigger next frame
+    }
+
+    /// <summary>
+    /// Spawns the ring of orbiting blades. They are spaced evenly around the circle
+    /// (a full turn divided by the blade count) and inherit the player's damage
+    /// multiplier, so the ultimate scales with the upgrades taken this run.
+    /// </summary>
+    private void UnleashUltimate()
+    {
+        Player player = _world.Player;
+        float damage = GameBalance.UltimateBladeDamage * player.Stats.DamageMultiplier;
+
+        for (int i = 0; i < GameBalance.UltimateBladeCount; i++)
+        {
+            float angle = MathF.Tau * i / GameBalance.UltimateBladeCount;
+            _world.AddBlade(new OrbitingBlade(player, angle, damage, GameBalance.UltimateDuration));
+        }
+
+        _juice.OnUltimateActivated(player.Position);
     }
 
     /// <summary>Keeps a couple of explosive barrels in play, away from the player.</summary>
@@ -249,7 +287,7 @@ public sealed class GameController
                 if (_juice.HurtFlash > 0.02f)   // red edge pulse when hurt
                     renderer.DrawVignette(ColorUtils.WithAlpha(new Color(200, 30, 30), 0.55f * _juice.HurtFlash));
 
-                _hud.Draw(renderer, _world, _score, _difficulty, _levels);
+                _hud.Draw(renderer, _world, _score, _difficulty, _levels, _ultimate);
 
                 if (_introFade > 0.01f)         // black fade-in overlay
                     renderer.FillRectangle(Vector2.Zero, new Vector2(_width, _height),
@@ -269,16 +307,24 @@ public sealed class GameController
                 break;
         }
 
-        // The aiming crosshair only makes sense while actually playing.
-        if (_state == GameState.Playing)
-            DrawCrosshair(renderer);
+        // Drawn in every state: the OS cursor is hidden, so without this the player
+        // would have nothing to aim the menus with either.
+        DrawCrosshair(renderer);
     }
 
-    /// <summary>Custom crosshair drawn at the mouse position (the OS cursor is hidden).</summary>
+    /// <summary>
+    /// Custom crosshair drawn at the mouse position in every state, since the OS cursor
+    /// is hidden. On the menus it is drawn lighter, and over a pale halo so it stays
+    /// visible against the cream panels as well as the dark arena.
+    /// </summary>
     private void DrawCrosshair(IRenderer renderer)
     {
         Vector2 aim = _lastInput.AimPosition;
-        var color = ColorUtils.WithAlpha(new Color(40, 40, 50), 0.9f);
+        bool onMenu = _state != GameState.Playing;
+        var color = ColorUtils.WithAlpha(new Color(40, 40, 50), onMenu ? 0.95f : 0.9f);
+
+        // A soft light halo keeps the dark crosshair readable on dark backgrounds.
+        renderer.DrawGlow(aim, 22f, ColorUtils.WithAlpha(new Color(255, 245, 220), onMenu ? 0.30f : 0.18f));
 
         renderer.DrawCircleOutline(aim, 10f, 2f, color);
         renderer.FillCircle(aim, 2f, color);

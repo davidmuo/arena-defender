@@ -9,8 +9,11 @@ namespace ArenaDefender.Systems;
 /// </summary>
 public sealed class LevelSystem
 {
+    /// <summary>Current level, starting at 1.</summary>
     public int Level { get; private set; } = 1;
+    /// <summary>XP accumulated toward the next level.</summary>
     public int Xp { get; private set; }
+    /// <summary>Level-ups earned but not yet spent on an upgrade choice.</summary>
     public int PendingLevelUps { get; private set; }
 
     /// <summary>Gems required to reach the next level.</summary>

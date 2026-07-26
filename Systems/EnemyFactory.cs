@@ -9,6 +9,11 @@ namespace ArenaDefender.Systems;
 /// <summary>Creates enemies of a requested type. Abstraction depended upon by the spawner (DIP).</summary>
 public interface IEnemyFactory
 {
+    /// <summary>Creates an enemy of the requested type.</summary>
+    /// <param name="type">Which kind of enemy to create.</param>
+    /// <param name="position">Spawn position in world space.</param>
+    /// <param name="healthScale">Positive difficulty multiplier applied to base health.</param>
+    /// <returns>The new enemy.</returns>
     Enemy Create(EnemyType type, Vector2 position, float healthScale);
 }
 
@@ -21,6 +26,9 @@ public sealed class EnemyFactory : IEnemyFactory
 {
     private readonly Dictionary<EnemyType, Func<Vector2, float, Enemy>> _creators;
 
+    /// <summary>Builds the registry mapping each enemy type to its creation delegate.</summary>
+    /// <param name="player">Player passed to every enemy as its pursuit target.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="player"/> is null.</exception>
     public EnemyFactory(Player player)
     {
         ArgumentNullException.ThrowIfNull(player);
@@ -33,6 +41,11 @@ public sealed class EnemyFactory : IEnemyFactory
         };
     }
 
+    /// <inheritdoc />
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="type"/> has no registered creator, or when
+    /// <paramref name="healthScale"/> is not positive.
+    /// </exception>
     public Enemy Create(EnemyType type, Vector2 position, float healthScale)
     {
         if (!_creators.TryGetValue(type, out Func<Vector2, float, Enemy>? creator))

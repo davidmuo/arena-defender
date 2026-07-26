@@ -33,9 +33,22 @@ public sealed class SpriteBatchRenderer : IRenderer
     private readonly SpriteFont _titleFont;
     private readonly Dictionary<string, Texture2D> _sprites = new();
 
+    /// <inheritdoc />
     public int ScreenWidth { get; }
+
+    /// <inheritdoc />
     public int ScreenHeight { get; }
 
+    /// <summary>
+    /// Builds the renderer, generating the primitive textures (pixel, anti-aliased
+    /// disc, radial glow and vignette) procedurally and loading every PNG in the
+    /// <c>Sprites</c> folder. Unreadable sprite files are skipped rather than fatal.
+    /// </summary>
+    /// <param name="device">Graphics device used to create textures and the sprite batch.</param>
+    /// <param name="font">Font used for <see cref="FontSize.Normal"/> text.</param>
+    /// <param name="titleFont">Font used for <see cref="FontSize.Title"/> text.</param>
+    /// <param name="screenWidth">Back-buffer width in pixels.</param>
+    /// <param name="screenHeight">Back-buffer height in pixels.</param>
     public SpriteBatchRenderer(GraphicsDevice device, SpriteFont font, SpriteFont titleFont,
                                int screenWidth, int screenHeight)
     {
@@ -154,8 +167,10 @@ public sealed class SpriteBatchRenderer : IRenderer
     /// <summary>Begins an unshaken batch (UI pass).</summary>
     public void Begin() => Begin(Vector2.Zero);
 
+    /// <summary>Ends the current batch and flushes it to the graphics device.</summary>
     public void End() => _spriteBatch.End();
 
+    /// <inheritdoc />
     public void FillCircle(Vector2 center, float radius, Color color)
     {
         float scale = radius * 2f / CircleTexSize;
@@ -163,6 +178,7 @@ public sealed class SpriteBatchRenderer : IRenderer
                           new XnaVector2(CircleTexSize / 2f), scale, SpriteEffects.None, 0f);
     }
 
+    /// <inheritdoc />
     public void FillEllipse(Vector2 center, Vector2 radii, Color color)
     {
         var scale = new XnaVector2(radii.X * 2f / CircleTexSize, radii.Y * 2f / CircleTexSize);
@@ -170,6 +186,7 @@ public sealed class SpriteBatchRenderer : IRenderer
                           new XnaVector2(CircleTexSize / 2f), scale, SpriteEffects.None, 0f);
     }
 
+    /// <inheritdoc />
     public void DrawGlow(Vector2 center, float radius, Color color)
     {
         float scale = radius * 2f / GlowTexSize;
@@ -177,6 +194,7 @@ public sealed class SpriteBatchRenderer : IRenderer
                           new XnaVector2(GlowTexSize / 2f), scale, SpriteEffects.None, 0f);
     }
 
+    /// <inheritdoc />
     public void DrawPanel(Vector2 topLeft, Vector2 size, Color tint)
     {
         if (!_sprites.TryGetValue("panel", out Texture2D? tex))
@@ -186,9 +204,10 @@ public sealed class SpriteBatchRenderer : IRenderer
         }
 
         // Nine-slice: fixed corner in the source art, drawn at a slim screen corner
-        // so the rounded border keeps its shape at any panel size.
-        const int src = 52;   // corner size in the (upscaled) source texture
-        int dst = (int)MathUtils.Clamp(MathF.Min(size.X, size.Y) * 0.28f, 10f, 26f);
+        // so the rounded border keeps its shape at any panel size. The thickness comes
+        // from PanelMetrics so UI layout can inset content by exactly the same amount.
+        const int src = PanelMetrics.SourceCorner;
+        int dst = (int)PanelMetrics.BorderThickness(size);
 
         int x0 = (int)topLeft.X, y0 = (int)topLeft.Y;
         int w = (int)size.X, h = (int)size.Y;
@@ -213,12 +232,15 @@ public sealed class SpriteBatchRenderer : IRenderer
         Slice(x0 + dst, y0 + dst, dmx, dmy, src, src, smx, smy);
     }
 
+    /// <inheritdoc />
     public void DrawVignette(Color color) =>
         _spriteBatch.Draw(_vignette, new Rectangle(0, 0, ScreenWidth, ScreenHeight), color);
 
+    /// <inheritdoc />
     public void DrawSprite(string spriteId, Vector2 center, float rotation, float targetSize, Color tint) =>
         DrawSpriteStretched(spriteId, center, rotation, targetSize, 1f, tint);
 
+    /// <inheritdoc />
     public void DrawSpriteStretched(string spriteId, Vector2 center, float rotation, float targetSize,
                                     float lateralStretch, Color tint)
     {
@@ -237,6 +259,7 @@ public sealed class SpriteBatchRenderer : IRenderer
                           scaleVec, SpriteEffects.None, 0f);
     }
 
+    /// <inheritdoc />
     public void FillRotatedRect(Vector2 center, Vector2 size, float rotation, Color color)
     {
         _spriteBatch.Draw(_pixel, new XnaVector2(center.X, center.Y), null, color, rotation,
@@ -244,6 +267,7 @@ public sealed class SpriteBatchRenderer : IRenderer
                           SpriteEffects.None, 0f);
     }
 
+    /// <inheritdoc />
     public void DrawCircleOutline(Vector2 center, float radius, float thickness, Color color)
     {
         // Approximate the ring with straight segments — enough for our small radii.
@@ -258,11 +282,13 @@ public sealed class SpriteBatchRenderer : IRenderer
         }
     }
 
+    /// <inheritdoc />
     public void FillRectangle(Vector2 topLeft, Vector2 size, Color color)
     {
         _spriteBatch.Draw(_pixel, new Rectangle((int)topLeft.X, (int)topLeft.Y, (int)size.X, (int)size.Y), color);
     }
 
+    /// <inheritdoc />
     public void DrawRectangleOutline(Vector2 topLeft, Vector2 size, float thickness, Color color)
     {
         Vector2 tr = topLeft + new Vector2(size.X, 0);
@@ -274,6 +300,7 @@ public sealed class SpriteBatchRenderer : IRenderer
         DrawLine(bl, topLeft, thickness, color);
     }
 
+    /// <inheritdoc />
     public void DrawLine(Vector2 from, Vector2 to, float thickness, Color color)
     {
         Vector2 edge = to - from;
@@ -285,6 +312,7 @@ public sealed class SpriteBatchRenderer : IRenderer
                           SpriteEffects.None, 0f);
     }
 
+    /// <inheritdoc />
     public void DrawText(string text, Vector2 position, Color color, FontSize size = FontSize.Normal, float scale = 1f)
     {
         SpriteFont font = size == FontSize.Title ? _titleFont : _font;
@@ -292,6 +320,7 @@ public sealed class SpriteBatchRenderer : IRenderer
                                 XnaVector2.Zero, scale, SpriteEffects.None, 0f);
     }
 
+    /// <inheritdoc />
     public void DrawTextCentered(string text, Vector2 center, Color color, FontSize size = FontSize.Normal, float scale = 1f)
     {
         SpriteFont font = size == FontSize.Title ? _titleFont : _font;
@@ -300,6 +329,7 @@ public sealed class SpriteBatchRenderer : IRenderer
         _spriteBatch.DrawString(font, text, pos, color, 0f, XnaVector2.Zero, scale, SpriteEffects.None, 0f);
     }
 
+    /// <inheritdoc />
     public Vector2 MeasureText(string text, FontSize size = FontSize.Normal)
     {
         SpriteFont font = size == FontSize.Title ? _titleFont : _font;

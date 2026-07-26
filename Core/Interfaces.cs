@@ -8,6 +8,7 @@ namespace ArenaDefender.Core;
 /// </summary>
 public interface IUpdatable
 {
+    /// <summary>Advances this object's state by one frame.</summary>
     /// <param name="deltaTime">Elapsed seconds since the previous frame.</param>
     void Update(float deltaTime);
 }
@@ -15,6 +16,8 @@ public interface IUpdatable
 /// <summary>Anything that can draw itself through the renderer abstraction.</summary>
 public interface IRenderable
 {
+    /// <summary>Draws this object.</summary>
+    /// <param name="renderer">Drawing abstraction to render through.</param>
     void Draw(IRenderer renderer);
 }
 
@@ -25,8 +28,13 @@ public interface IRenderable
 /// </summary>
 public interface ICollidable
 {
+    /// <summary>Centre of the collision circle in world space.</summary>
     Vector2 Position { get; }
+
+    /// <summary>Radius of the collision circle in pixels.</summary>
     float Radius { get; }
+
+    /// <summary>False once the object is dead and should be ignored and removed.</summary>
     bool IsAlive { get; }
 }
 

@@ -22,6 +22,8 @@ public sealed class ScreenShake
     /// <summary>Adds shake energy; clamped so stacked hits can't exceed full shake.</summary>
     public void Add(float amount) => _trauma = MathUtils.Clamp(_trauma + amount, 0f, 1f);
 
+    /// <summary>Decays trauma linearly and recomputes the current camera offset.</summary>
+    /// <param name="deltaTime">Elapsed seconds since the previous frame.</param>
     public void Update(float deltaTime)
     {
         _trauma = MathUtils.Clamp(_trauma - DecayPerSecond * deltaTime, 0f, 1f);
@@ -33,6 +35,7 @@ public sealed class ScreenShake
                 ((float)_rng.NextDouble() * 2f - 1f) * magnitude);
     }
 
+    /// <summary>Clears all trauma and the current offset, for a new run.</summary>
     public void Reset()
     {
         _trauma = 0f;
