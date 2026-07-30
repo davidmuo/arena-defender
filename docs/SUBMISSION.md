@@ -1,6 +1,6 @@
 # Arena Defender — Submission
 
-**Student:** David Muotoh
+**Student:** Muotoh-Francis David
 **Project:** Arena Defender — a 2D survival game built in C# with MonoGame
 
 ---
