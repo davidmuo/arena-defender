@@ -85,6 +85,7 @@ graph TD
       Collision["CollisionSystem"]
       Score["ScoreTracker"]
       Levels["LevelSystem"]
+      Ultimate["UltimateSystem"]
       Juice["JuiceDirector : IGameFeedback"]
       Upgrades["UpgradePool"]
     end
@@ -106,8 +107,8 @@ graph TD
 | --- | --- |
 | `Core/` | Framework-independent maths (`Vector2`, `MathUtils`), interfaces (`IUpdatable`, `IRenderable`, `ICollidable`), `InputState`, error types |
 | `Config/` | `GameBalance` — every tunable constant in one place |
-| `Entities/` | `GameObject` base and all game objects: `Player`, `Enemies/`, `PowerUps/`, `Projectile`, `Weapon`, `XpGem`, `Barrel`, `PlayerStats` |
-| `Systems/` | Spawning, difficulty, collision, scoring, levelling, factories, audio, particles, screen shake, feedback, upgrades |
+| `Entities/` | `GameObject` base and all game objects: `Player`, `Enemies/`, `PowerUps/`, `Projectile`, `Weapon`, `XpGem`, `Barrel`, `OrbitingBlade`, `PlayerStats` |
+| `Systems/` | Spawning, difficulty, collision, scoring, levelling, the ultimate meter, factories, audio, particles, screen shake, feedback, upgrades |
 | `Rendering/` | `IRenderer` abstraction, `SpriteBatchRenderer`, `PanelMetrics` (shared nine-slice geometry), colour helpers |
 | `UI/` | `Hud`, `StartScreen`, `GameOverScreen`, `UpgradeScreen`, `Button`, `TextLayout` (measured text placement) |
 | `Game/` | `World`, `GameController`, `GameState`, `ArenaDefenderHost` |
@@ -137,7 +138,8 @@ Each frame during play, `GameController.UpdatePlaying` runs a fixed sequence. Pr
 ```mermaid
 flowchart TD
     A[Read InputState from host] --> B[DifficultyDirector.Update]
-    B --> C[World.UpdateEntities<br/>move, fire weapon, drain enemy shots]
+    B --> B2[UltimateSystem.Update<br/>charge meter, unleash blades on Space]
+    B2 --> C[World.UpdateEntities<br/>move, auto-fire weapon, drain enemy shots]
     C --> D[EnemySpawner.Update]
     D --> E[Barrel spawning]
     E --> F[CollisionSystem.Resolve<br/>damage, kills, pickups, XP]
@@ -185,6 +187,7 @@ classDiagram
     GameObject <|-- Projectile
     GameObject <|-- XpGem
     GameObject <|-- Barrel
+    GameObject <|-- OrbitingBlade
     GameObject <|-- Enemy
     GameObject <|-- PowerUp
     Enemy <|-- ChaserEnemy
@@ -203,6 +206,13 @@ classDiagram
 a field-of-view cone).
 
 **Power-ups** — Heal, Speed, Rapid Fire, Damage, Shield.
+
+**The ultimate** — the player's weapon fires automatically, which frees a key for a second
+attack mode. [`UltimateSystem`](../Systems/UltimateSystem.cs) holds the "power" meter, which
+fills from survival time and kills; spending a full meter spawns six
+[`OrbitingBlade`](../Entities/OrbitingBlade.cs) shurikens that circle the player and damage
+whatever they sweep through. The meter's rules are pure logic with no engine dependency, so
+they are directly unit-tested.
 
 `Enemy.Update` is a **sealed template method**: it runs the spawn-in animation, damage-flash
 decay, movement integration and walk cycle for every enemy, and calls the abstract
@@ -234,6 +244,10 @@ power-up magnet ranges and the turret's targeting range.
 Movement is expressed as *unit direction × speed*. Player movement, enemy homing
 (`unit(target − self) · speed`), projectile velocity and multi-shot spread are all vector
 operations. Diagonal input is normalised so it is not faster than axis movement.
+
+The ultimate's blades are placed the same way, from polar coordinates: blade *i* of *n* sits at
+`player + FromAngle(τ·i/n) × radius`, so dividing a full turn by the blade count spaces them
+evenly around the ring, and advancing the shared angle each frame rotates the whole formation.
 
 ### 4.3 Algebra
 
@@ -310,6 +324,7 @@ undocumented public member as a warning and the build is warning-free.
 | **Interface abstractions** (`IRenderer`, `ISoundPlayer`, `IGameFeedback`, `IEnemyFactory`) | Dependency Inversion: gameplay depends on small interfaces, not MonoGame types. This is what makes the game logic **unit-testable without a graphics device**, and lets presentation (particles, shake, audio) be swapped or removed without touching rules. |
 | **`Dictionary<PlayerEffect,float>` for timed buffs** | Power-up effects are sparse (usually zero or one active) and keyed by kind; a dictionary of remaining-time makes "refresh, don't stack" and per-effect queries natural. |
 | **`HashSet<GameObject>` inside a piercing projectile** | A pierce shot must hit each enemy at most once; a set gives O(1) "already struck?" checks. |
+| **`Dictionary<GameObject,float>` inside an orbiting blade** | A blade overlaps an enemy for many consecutive frames, so "have I hit this one *recently*?" needs a remaining-cooldown per target, not just membership. A dictionary of expiry timers turns a continuous overlap into discrete hits without any per-enemy state living on the enemy. |
 | **Central `GameBalance` static config** | Every tunable constant lives in one file, so balancing never means hunting through logic, and the classes read as intention-revealing formulas rather than magic numbers. |
 | **`PanelMetrics` shared by the renderer and the UI** | The UI panel's border is nine-slice art whose on-screen thickness scales with the panel's shorter side, so no fixed content padding is correct for every panel. Both the code that *draws* the frame and the code that *lays out inside* it derive their numbers from one place, which makes "content never slides under the frame" true by construction rather than by hand-tuning each screen. |
 | **Trauma-based (squared) screen shake** | Storing a single `trauma` scalar and taking `trauma²` gives a natural non-linear response (small hits barely register, big ones are violent) and decays smoothly, which is far simpler and better-feeling than scripting individual shakes. |
