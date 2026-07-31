@@ -15,7 +15,7 @@
 | **Unit tests folder** | [UnitTests/](https://github.com/davidmuo/arena-defender/tree/main/UnitTests) |
 | **README** (description, how to play, how to run) | [README.md](https://github.com/davidmuo/arena-defender/blob/main/README.md) |
 | **Combined technical report** (optional reading — the two documents above in one file) | [docs/REPORT.md](https://github.com/davidmuo/arena-defender/blob/main/docs/REPORT.md) |
-| **Video demonstration** (10–15 min gameplay + code walkthrough) | `<< PASTE YOUR VIDEO LINK HERE — make sure sharing is set to "anyone with the link" >>` |
+| **Video demonstration** (10–15 min gameplay + code walkthrough) | <https://youtu.be/38uwdo714Ds> |
 
 ---
 
